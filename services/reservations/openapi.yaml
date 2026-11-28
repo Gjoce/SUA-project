@@ -1,0 +1,219 @@
+openapi: "3.0.3"
+info:
+  title: Reservations service
+  version: "1.0.0"
+servers:
+  -
+    url: http://127.0.0.1:8085
+    description: Direct
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+  /reservations:
+    get:
+      tags:
+        - reservations
+      operationId: listReservations
+      summary: "List the member's reservations"
+      parameters:
+        -
+          name: memberId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - reservations
+      operationId: createReservation
+      summary: Reserve a book with no available copy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+  /reservations/{reservationId}:
+    parameters:
+      -
+        name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - reservations
+      operationId: getReservation
+      summary: Read a reservation
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - reservations
+      operationId: updateReservation
+      summary: Replace the reservation pickup note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - reservations
+      operationId: deleteReservation
+      summary: Cancel a reservation
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+  /reservations/{reservationId}/cancel:
+    parameters:
+      -
+        name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - reservations
+      operationId: cancelReservation
+      summary: Cancel a reservation and return its state
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+  /reservations/{reservationId}/notification:
+    parameters:
+      -
+        name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    put:
+      tags:
+        - reservations
+      operationId: setReservationNotification
+      summary: Set the notification preference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        default:
+          $ref: "#/components/responses/Default"
+  /reservations/{reservationId}/note:
+    parameters:
+      -
+        name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    delete:
+      tags:
+        - reservations
+      operationId: clearReservationNote
+      summary: Clear the pickup note
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+components:
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Reservation:
+      $ref: "schemas/reservation.yaml#/Reservation"
+    ReservationInput:
+      $ref: "schemas/reservation_input.yaml#/ReservationInput"
+    NoteInput:
+      $ref: "schemas/note_input.yaml#/NoteInput"
+    NotificationInput:
+      $ref: "schemas/notification_input.yaml#/NotificationInput"
+    Health:
+      $ref: "schemas/health.yaml#/Health"
+    Error:
+      $ref: "schemas/error.yaml#/Error"

@@ -1,0 +1,12 @@
+**
+!services/
+!services/common/
+!services/common/**
+!services/loans/
+!services/loans/**
+!services/reservations/
+!services/reservations/**
+!services/reviews/
+!services/reviews/**
+**/*.db*
+**/*.exe

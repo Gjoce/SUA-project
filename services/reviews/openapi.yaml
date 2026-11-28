@@ -1,0 +1,226 @@
+openapi: "3.0.3"
+info:
+  title: Reviews service
+  version: "1.0.0"
+servers:
+  -
+    url: http://127.0.0.1:8086
+    description: Direct
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+  /books/{bookId}/reviews:
+    parameters:
+      -
+        name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - reviews
+      operationId: listBookReviews
+      summary: List reviews for a book
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Default"
+  /reviews:
+    post:
+      tags:
+        - reviews
+      operationId: createReview
+      summary: Review a book after returning a copy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Default"
+  /reviews/{reviewId}:
+    parameters:
+      -
+        name: reviewId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - reviews
+      operationId: getReview
+      summary: Read a review
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - reviews
+      operationId: updateReview
+      summary: Replace the review rating and comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewUpdate"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - reviews
+      operationId: deleteReview
+      summary: Remove a review
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+  /reviews/{reviewId}/reports:
+    parameters:
+      -
+        name: reviewId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - reviews
+      operationId: createReport
+      summary: Report a review for moderation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        default:
+          $ref: "#/components/responses/Default"
+  /reviews/{reviewId}/reports/{reportId}:
+    parameters:
+      -
+        name: reviewId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      -
+        name: reportId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    put:
+      tags:
+        - reviews
+      operationId: updateReport
+      summary: Replace the reason for a report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - reviews
+      operationId: deleteReport
+      summary: Remove a report
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+components:
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Review:
+      $ref: "schemas/review.yaml#/Review"
+    ReviewInput:
+      $ref: "schemas/review_input.yaml#/ReviewInput"
+    ReviewUpdate:
+      $ref: "schemas/review_update.yaml#/ReviewUpdate"
+    Report:
+      $ref: "schemas/report.yaml#/Report"
+    ReportInput:
+      $ref: "schemas/report_input.yaml#/ReportInput"
+    Health:
+      $ref: "schemas/health.yaml#/Health"
+    Error:
+      $ref: "schemas/error.yaml#/Error"

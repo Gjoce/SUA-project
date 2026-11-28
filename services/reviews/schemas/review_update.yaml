@@ -1,0 +1,13 @@
+ReviewUpdate:
+  type: object
+  required:
+    - rating
+    - comment
+  properties:
+    rating:
+      type: integer
+      minimum: 1
+      maximum: 5
+    comment:
+      type: string
+      maxLength: 500

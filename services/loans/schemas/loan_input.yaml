@@ -1,0 +1,19 @@
+LoanInput:
+  type: object
+  required:
+    - memberId
+    - bookId
+    - copyId
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      minimum: 1
+    bookId:
+      type: integer
+      format: int64
+      minimum: 1
+    copyId:
+      type: integer
+      format: int64
+      minimum: 1

@@ -1,0 +1,14 @@
+ReportInput:
+  type: object
+  required:
+    - memberId
+    - reason
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      minimum: 1
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500

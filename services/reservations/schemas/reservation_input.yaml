@@ -1,0 +1,14 @@
+ReservationInput:
+  type: object
+  required:
+    - memberId
+    - bookId
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      minimum: 1
+    bookId:
+      type: integer
+      format: int64
+      minimum: 1

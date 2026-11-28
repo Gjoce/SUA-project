@@ -1,0 +1,8 @@
+NoteInput:
+  type: object
+  required:
+    - note
+  properties:
+    note:
+      type: string
+      maxLength: 500

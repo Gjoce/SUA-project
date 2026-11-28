@@ -25,10 +25,26 @@ run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml
 description = "Generate all Go services"
 depends = ["generate:*"]
 
+[tasks."generate:loans"]
+description = "Generate the Loans ogen server from its OpenAPI spec"
+dir = "services/loans"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+[tasks."generate:reservations"]
+description = "Generate the Reservations ogen server from its OpenAPI spec"
+dir = "services/reservations"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+[tasks."generate:reviews"]
+description = "Generate the Reviews ogen server from its OpenAPI spec"
+dir = "services/reviews"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+
 # Local development (without Docker)
 
 [tasks.dev]
-description = "Run all services locally (members :8081, catalog :8082, inventory :8083), databases in build/"
+description = "Run all six services locally on ports 8081–8086, databases in build/"
 depends = ["dev:*"]
 
 [tasks."dev:members"]
@@ -46,6 +62,22 @@ description = "Run the Inventory service locally on :8083"
 dir = "services/inventory"
 run = "go run ."
 
+[tasks."dev:loans"]
+description = "Run the loans service locally on :8084"
+dir = "services/loans"
+run = "go run ."
+
+[tasks."dev:reservations"]
+description = "Run the reservations service locally on :8085"
+dir = "services/reservations"
+run = "go run ."
+
+[tasks."dev:reviews"]
+description = "Run the reviews service locally on :8086"
+dir = "services/reviews"
+run = "go run ."
+
+
 # Checks
 
 [tasks.vet]
@@ -54,6 +86,10 @@ run = [
   "cd services/members && go vet ./...",
   "cd services/catalog && go vet ./...",
   "cd services/inventory && go vet ./...",
+  "cd services/common && go vet ./...",
+  "cd services/loans && go vet ./...",
+  "cd services/reservations && go vet ./...",
+  "cd services/reviews && go vet ./...",
 ]
 
 # Docker
@@ -67,4 +103,9 @@ run = "docker compose down"
 
 [tasks.test]
 description = "Run Hurl integration tests against the running services"
-run = "hurl --test --variables-file tests/vars.env tests/members.hurl tests/catalog.hurl tests/inventory.hurl"
+run = "hurl --test --variables-file tests/vars.env tests/members.hurl tests/catalog.hurl tests/inventory.hurl tests/loans.hurl tests/reservations.hurl tests/reviews.hurl"
+
+[tasks."test-loan-service"]
+description = "Test loan concurrency and compensation for failed database writes"
+dir = "services/loans"
+run = "go test ./service"

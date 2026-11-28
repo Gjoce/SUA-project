@@ -1,0 +1,7 @@
+NotificationInput:
+  type: object
+  required:
+    - notify
+  properties:
+    notify:
+      type: boolean
