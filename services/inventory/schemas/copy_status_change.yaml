@@ -1,0 +1,9 @@
+CopyStatusChange:
+  type: object
+  required:
+    - status
+  properties:
+    status:
+      $ref: copy_status.yaml#/CopyStatus
+    expectedStatus:
+      $ref: copy_status.yaml#/CopyStatus

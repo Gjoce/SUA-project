@@ -1,0 +1,7 @@
+CopyStatus:
+  type: string
+  enum:
+    - available
+    - on_loan
+    - maintenance
+    - lost

@@ -1,0 +1,24 @@
+Book:
+  type: object
+  required:
+    - id
+    - title
+    - author
+  properties:
+    id:
+      type: integer
+      format: int64
+    title:
+      type: string
+    author:
+      type: string
+    isbn:
+      type: string
+    publishedYear:
+      type: integer
+    genreId:
+      type: integer
+      format: int64
+    genre:
+      type: string
+      description: Genre name

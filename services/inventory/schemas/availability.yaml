@@ -1,0 +1,20 @@
+Availability:
+  type: object
+  required:
+    - bookId
+    - totalCopies
+    - availableCopies
+    - availableCopyIds
+  properties:
+    bookId:
+      type: integer
+      format: int64
+    totalCopies:
+      type: integer
+    availableCopies:
+      type: integer
+    availableCopyIds:
+      type: array
+      items:
+        type: integer
+        format: int64

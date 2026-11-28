@@ -1,0 +1,25 @@
+BookInput:
+  type: object
+  required:
+    - title
+    - author
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    author:
+      type: string
+      minLength: 1
+      maxLength: 200
+    isbn:
+      type: string
+      maxLength: 20
+    publishedYear:
+      type: integer
+      minimum: 0
+      maximum: 3000
+    genreId:
+      type: integer
+      format: int64
+      minimum: 1
