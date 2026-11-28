@@ -1,0 +1,312 @@
+openapi: 3.0.3
+
+info:
+  title: Inventory service
+  version: 1.0.0
+  description: |
+    Physical copies of books, where they are shelved, and their availability.
+    Calls the Catalog service to verify a book exists before a copy is added.
+    Paths are served without the `/api` prefix; the Caddy gateway strips it.
+
+servers:
+  - url: http://localhost:8080/api
+    description: Through the gateway
+  - url: http://localhost:8083
+    description: Direct
+
+tags:
+  - name: copies
+  - name: locations
+  - name: health
+
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check, used by the Docker healthcheck
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /books/{bookId}/availability:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      tags:
+        - copies
+      operationId: getAvailability
+      summary: Total and free copies of a book (also used internally by Reservations)
+      responses:
+        "200":
+          description: Availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /copies:
+    get:
+      tags:
+        - copies
+      operationId: listCopies
+      summary: List copies, optionally filtered
+      parameters:
+        - name: bookId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/CopyStatus"
+      responses:
+        "200":
+          description: Copies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Copy"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - copies
+      operationId: createCopy
+      summary: Add a physical copy of a catalog book; the book is verified with Catalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Copy"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /copies/{copyId}:
+    parameters:
+      - $ref: "#/components/parameters/CopyId"
+    get:
+      tags:
+        - copies
+      operationId: getCopy
+      summary: Current state of one copy
+      responses:
+        "200":
+          description: Copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Copy"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - copies
+      operationId: updateCopy
+      summary: Replace book, barcode and location of a copy; status is changed with PATCH
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Copy"
+        default:
+          $ref: "#/components/responses/Default"
+    patch:
+      tags:
+        - copies
+      operationId: setCopyStatus
+      summary: |
+        Atomically change the status of a copy (used by the Loans service).
+        With expectedStatus set the change only happens if the copy is currently in that status,
+        otherwise 409, so two concurrent loans of the last copy can't both succeed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopyStatusChange"
+      responses:
+        "200":
+          description: Status changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Copy"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - copies
+      operationId: deleteCopy
+      summary: Remove a copy; 409 while it is on loan
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+  /locations:
+    get:
+      tags:
+        - locations
+      operationId: listLocations
+      summary: All shelf locations
+      responses:
+        "200":
+          description: Locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - locations
+      operationId: createLocation
+      summary: Add a location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /locations/{locationId}:
+    parameters:
+      - $ref: "#/components/parameters/LocationId"
+    put:
+      tags:
+        - locations
+      operationId: updateLocation
+      summary: Replace a location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - locations
+      operationId: deleteLocation
+      summary: Remove an empty location; 409 while copies are shelved there
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+components:
+
+  parameters:
+    BookId:
+      name: bookId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+    CopyId:
+      name: copyId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+    LocationId:
+      name: locationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      $ref: schemas/error.yaml#/Error
+
+    CopyStatus:
+      $ref: schemas/copy_status.yaml#/CopyStatus
+
+    Copy:
+      $ref: schemas/copy.yaml#/Copy
+
+    CopyInput:
+      $ref: schemas/copy_input.yaml#/CopyInput
+
+    CopyStatusChange:
+      $ref: schemas/copy_status_change.yaml#/CopyStatusChange
+
+    Availability:
+      $ref: schemas/availability.yaml#/Availability
+
+    Location:
+      $ref: schemas/location.yaml#/Location
+
+    LocationInput:
+      $ref: schemas/location_input.yaml#/LocationInput
+
+    Health:
+      $ref: schemas/health.yaml#/Health

@@ -1,0 +1,238 @@
+openapi: 3.0.3
+
+info:
+  title: Members service
+  version: 1.0.0
+  description: |
+    Library members and registration.
+    Paths are served without the `/api` prefix; the Caddy gateway strips it.
+
+servers:
+  - url: http://localhost:8080/api
+    description: Through the gateway
+  - url: http://localhost:8081
+    description: Direct
+
+tags:
+  - name: auth
+  - name: members
+  - name: health
+
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check, used by the Docker healthcheck
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /auth/register:
+    post:
+      tags:
+        - auth
+      operationId: register
+      summary: Public registration, always creates a MEMBER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /members:
+    get:
+      tags:
+        - members
+      operationId: listMembers
+      summary: List members
+      parameters:
+        - name: query
+          in: query
+          description: Case-insensitive match on name or email
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/MemberStatus"
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - members
+      operationId: createMember
+      summary: Add a member with any role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMemberRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - members
+      operationId: deleteMembers
+      summary: Remove every member with the given status, e.g. all suspended members
+      parameters:
+        - name: status
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/MemberStatus"
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+  /members/{memberId}:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    get:
+      tags:
+        - members
+      operationId: getMember
+      summary: One member (also used internally by Loans)
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - members
+      operationId: updateMember
+      summary: Replace name, email, role and status of a member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMemberRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - members
+      operationId: deleteMember
+      summary: Remove a member
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+  /members/{memberId}/password:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    put:
+      tags:
+        - members
+      operationId: changePassword
+      summary: Change a member's password; the current one has to match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "204":
+          description: Password changed
+        default:
+          $ref: "#/components/responses/Default"
+
+components:
+
+  parameters:
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      $ref: schemas/error.yaml#/Error
+
+    Role:
+      $ref: schemas/role.yaml#/Role
+
+    MemberStatus:
+      $ref: schemas/member_status.yaml#/MemberStatus
+
+    Member:
+      $ref: schemas/member.yaml#/Member
+
+    RegisterRequest:
+      $ref: schemas/register_request.yaml#/RegisterRequest
+
+    ChangePasswordRequest:
+      $ref: schemas/change_password_request.yaml#/ChangePasswordRequest
+
+    CreateMemberRequest:
+      $ref: schemas/create_member_request.yaml#/CreateMemberRequest
+
+    UpdateMemberRequest:
+      $ref: schemas/update_member_request.yaml#/UpdateMemberRequest
+
+    Health:
+      $ref: schemas/health.yaml#/Health

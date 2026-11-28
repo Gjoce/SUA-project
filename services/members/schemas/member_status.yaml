@@ -1,0 +1,5 @@
+MemberStatus:
+  type: string
+  enum:
+    - active
+    - suspended

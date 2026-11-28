@@ -1,0 +1,70 @@
+[tools]
+go = "1.26.4"
+"go:github.com/ogen-go/ogen/cmd/ogen" = "1.25.0"
+hurl = "8"
+node = "24"
+
+# Code generation
+
+[tasks."generate:members"]
+description = "Generate the Members ogen server from its OpenAPI spec"
+dir = "services/members"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+[tasks."generate:catalog"]
+description = "Generate the Catalog ogen server from its OpenAPI spec"
+dir = "services/catalog"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+[tasks."generate:inventory"]
+description = "Generate the Inventory ogen server from its OpenAPI spec"
+dir = "services/inventory"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
+[tasks.generate]
+description = "Generate all Go services"
+depends = ["generate:*"]
+
+# Local development (without Docker)
+
+[tasks.dev]
+description = "Run all services locally (members :8081, catalog :8082, inventory :8083), databases in build/"
+depends = ["dev:*"]
+
+[tasks."dev:members"]
+description = "Run the Members service locally on :8081"
+dir = "services/members"
+run = "go run ."
+
+[tasks."dev:catalog"]
+description = "Run the Catalog service locally on :8082"
+dir = "services/catalog"
+run = "go run ."
+
+[tasks."dev:inventory"]
+description = "Run the Inventory service locally on :8083"
+dir = "services/inventory"
+run = "go run ."
+
+# Checks
+
+[tasks.vet]
+description = "go vet every Go service"
+run = [
+  "cd services/members && go vet ./...",
+  "cd services/catalog && go vet ./...",
+  "cd services/inventory && go vet ./...",
+]
+
+# Docker
+
+[tasks.up]
+description = "Build and start all services"
+run = "docker compose up --build --detach --wait"
+
+[tasks.down]
+run = "docker compose down"
+
+[tasks.test]
+description = "Run Hurl integration tests against the running services"
+run = "hurl --test --variables-file tests/vars.env tests/members.hurl tests/catalog.hurl tests/inventory.hurl"

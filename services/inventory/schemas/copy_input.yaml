@@ -1,0 +1,16 @@
+CopyInput:
+  type: object
+  required:
+    - bookId
+  properties:
+    bookId:
+      type: integer
+      format: int64
+      minimum: 1
+    barcode:
+      type: string
+      maxLength: 50
+    locationId:
+      type: integer
+      format: int64
+      minimum: 1

@@ -1,0 +1,253 @@
+openapi: 3.0.3
+
+info:
+  title: Catalog service
+  version: 1.0.0
+  description: |
+    Books, authors and genres, with search.
+    Paths are served without the `/api` prefix; the Caddy gateway strips it.
+
+servers:
+  - url: http://localhost:8080/api
+    description: Through the gateway
+  - url: http://localhost:8082
+    description: Direct
+
+tags:
+  - name: books
+  - name: genres
+  - name: health
+
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check, used by the Docker healthcheck
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /books:
+    get:
+      tags:
+        - books
+      operationId: listBooks
+      summary: List books, optionally filtered
+      parameters:
+        - name: query
+          in: query
+          description: Case-insensitive match on title, author or ISBN
+          schema:
+            type: string
+        - name: genreId
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - books
+      operationId: createBook
+      summary: Add a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /books/{bookId}:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      tags:
+        - books
+      operationId: getBook
+      summary: One book (also used internally by Inventory and Reservations)
+      responses:
+        "200":
+          description: Book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - books
+      operationId: updateBook
+      summary: Replace a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - books
+      operationId: deleteBook
+      summary: Remove a book
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+  /genres:
+    get:
+      tags:
+        - genres
+      operationId: listGenres
+      summary: All genres
+      responses:
+        "200":
+          description: Genres
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Genre"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - genres
+      operationId: createGenre
+      summary: Add a genre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenreInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Genre"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /genres/{genreId}:
+    parameters:
+      - $ref: "#/components/parameters/GenreId"
+    put:
+      tags:
+        - genres
+      operationId: updateGenre
+      summary: Rename a genre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenreInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Genre"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - genres
+      operationId: deleteGenre
+      summary: Remove an unused genre; 409 while books still use it
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+
+components:
+
+  parameters:
+    BookId:
+      name: bookId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+    GenreId:
+      name: genreId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      $ref: schemas/error.yaml#/Error
+
+    Book:
+      $ref: schemas/book.yaml#/Book
+
+    BookInput:
+      $ref: schemas/book_input.yaml#/BookInput
+
+    Genre:
+      $ref: schemas/genre.yaml#/Genre
+
+    GenreInput:
+      $ref: schemas/genre_input.yaml#/GenreInput
+
+    Health:
+      $ref: schemas/health.yaml#/Health
