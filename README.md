@@ -105,12 +105,3 @@ Nova končna točka: uredi `openapi.yaml` → `mise run generate` → prevajalni
 
 Te odločitve se sprejmejo in zapišejo v [#1](https://github.com/Gjoce/SUA-project/issues/1), preden se pogodbe API
 štejejo za dokončne.
-
-## Načrt dela
-
-- [#2](https://github.com/Gjoce/SUA-project/issues/2) – osnova repozitorija in Docker Compose;
-- [#3](https://github.com/Gjoce/SUA-project/issues/3), [#4](https://github.com/Gjoce/SUA-project/issues/4), [#5](https://github.com/Gjoce/SUA-project/issues/5) – Georgijeve mikrostoritve;
-- [#6](https://github.com/Gjoce/SUA-project/issues/6), [#7](https://github.com/Gjoce/SUA-project/issues/7), [#8](https://github.com/Gjoce/SUA-project/issues/8) – Matejeve mikrostoritve;
-- [#9](https://github.com/Gjoce/SUA-project/issues/9) in [#10](https://github.com/Gjoce/SUA-project/issues/10) – API Gateway in frontend;
-- [#11](https://github.com/Gjoce/SUA-project/issues/11) in [#12](https://github.com/Gjoce/SUA-project/issues/12) – integracijski testi in zaključna dokumentacija;
-- [#13](https://github.com/Gjoce/SUA-project/issues/13) – skrbniška nastavitev zaščite veje `main`.
