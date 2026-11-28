@@ -1,6 +1,6 @@
 package config
 
-import "library/common/httpx"
+import "os"
 
 type Config struct {
 	Port         string
@@ -11,9 +11,17 @@ type Config struct {
 
 func Load() Config {
 	return Config{
-		Port:         httpx.Env("PORT", "8086"),
-		DBPath:       httpx.Env("DB_PATH", "../../build/reviews.db"),
-		LoansURL:     httpx.Env("LOANS_URL", "http://localhost:8084"),
-		ServiceToken: httpx.Env("SERVICE_TOKEN", "local-demo-service-token"),
+		Port:         env("PORT", "8086"),
+		DBPath:       env("DB_PATH", "../../build/reviews.db"),
+		LoansURL:     env("LOANS_URL", "http://localhost:8084"),
+		ServiceToken: env("SERVICE_TOKEN", "local-demo-service-token"),
 	}
+}
+
+func env(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+
+	return fallback
 }

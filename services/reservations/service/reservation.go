@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"library/common/httpx"
 	"library/reservations/client"
 	"library/reservations/model"
 	"library/reservations/repository"
@@ -25,7 +24,7 @@ func (s *ReservationService) Create(ctx context.Context, memberID, bookID int64)
 		return nil, err
 	}
 	if copies > 0 {
-		return nil, fmt.Errorf("%w: a copy is available", httpx.ErrConflict)
+		return nil, fmt.Errorf("%w: a copy is available", ErrConflict)
 	}
 	reservation := &model.Reservation{MemberID: memberID, BookID: bookID, Status: model.Active}
 	return reservation, s.repo.Create(ctx, reservation)

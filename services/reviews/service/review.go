@@ -8,7 +8,6 @@ import (
 
 	"gorm.io/gorm"
 
-	"library/common/httpx"
 	"library/reviews/client"
 	"library/reviews/model"
 	"library/reviews/repository"
@@ -29,7 +28,7 @@ func (s *ReviewService) Create(ctx context.Context, memberID, bookID int64, rati
 		return nil, err
 	}
 	if !eligible {
-		return nil, fmt.Errorf("%w: a returned loan is required", httpx.ErrConflict)
+		return nil, fmt.Errorf("%w: a returned loan is required", ErrConflict)
 	}
 	review := &model.Review{MemberID: memberID, BookID: bookID, Rating: rating, Comment: strings.TrimSpace(comment)}
 	return review, s.repo.Create(ctx, review)
@@ -59,19 +58,19 @@ func (s *ReviewService) Delete(ctx context.Context, id int64) error {
 func (s *ReviewService) CreateReport(ctx context.Context, reviewID, memberID int64, reason string) (*model.Report, error) {
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
-		return nil, fmt.Errorf("%w: reason cannot be blank", httpx.ErrInvalid)
+		return nil, fmt.Errorf("%w: reason cannot be blank", ErrInvalid)
 	}
 	review, err := s.repo.Get(ctx, reviewID)
 	if err != nil {
 		return nil, err
 	}
 	if memberID == review.MemberID {
-		return nil, fmt.Errorf("%w: authors cannot report their own review", httpx.ErrForbidden)
+		return nil, fmt.Errorf("%w: authors cannot report their own review", ErrForbidden)
 	}
 	report := &model.Report{ReviewID: reviewID, MemberID: memberID, Reason: reason}
 	if err := s.repo.CreateReport(ctx, report); err != nil {
 		if errors.Is(err, gorm.ErrForeignKeyViolated) {
-			return nil, httpx.ErrNotFound
+			return nil, ErrNotFound
 		}
 		return nil, err
 	}
@@ -84,11 +83,11 @@ func (s *ReviewService) UpdateReport(ctx context.Context, reviewID, reportID, me
 		return nil, err
 	}
 	if memberID != report.MemberID {
-		return nil, fmt.Errorf("%w: report belongs to another member", httpx.ErrForbidden)
+		return nil, fmt.Errorf("%w: report belongs to another member", ErrForbidden)
 	}
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
-		return nil, fmt.Errorf("%w: reason cannot be blank", httpx.ErrInvalid)
+		return nil, fmt.Errorf("%w: reason cannot be blank", ErrInvalid)
 	}
 	report.Reason = reason
 	return report, s.repo.UpdateReport(ctx, report)

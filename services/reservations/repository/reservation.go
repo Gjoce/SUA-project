@@ -2,12 +2,14 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"gorm.io/gorm"
 
-	"library/common/httpx"
 	"library/reservations/model"
 )
+
+var ErrInactive = errors.New("reservation is no longer active")
 
 type ReservationRepository struct{ db *gorm.DB }
 
@@ -39,7 +41,7 @@ func (r *ReservationRepository) UpdateActive(ctx context.Context, id int64, fiel
 	res := r.db.WithContext(ctx).Model(&model.Reservation{}).
 		Where("id = ? AND status = ?", id, model.Active).Updates(fields)
 	if res.Error == nil && res.RowsAffected == 0 {
-		return httpx.ErrConflict
+		return ErrInactive
 	}
 	return res.Error
 }

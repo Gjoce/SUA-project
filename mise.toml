@@ -86,7 +86,6 @@ run = [
   "cd services/members && go vet ./...",
   "cd services/catalog && go vet ./...",
   "cd services/inventory && go vet ./...",
-  "cd services/common && go vet ./...",
   "cd services/loans && go vet ./...",
   "cd services/reservations && go vet ./...",
   "cd services/reviews && go vet ./...",

@@ -22,11 +22,12 @@ Vseh šest mikrostoritev deluje v lokalnem Docker Compose okolju.
 | members      | Georgi | ogen          | 8081  | —                  |
 | catalog      | Georgi | ogen          | 8082  | —                  |
 | inventory    | Georgi | ogen          | 8083  | Catalog            |
-| loans        | Matej  | Gin + ogen    | 8084  | Members, Inventory |
-| reservations | Matej  | Echo + ogen   | 8085  | Catalog, Inventory |
-| reviews      | Matej  | Fiber + ogen  | 8086  | Loans              |
+| loans        | Matej  | ogen          | 8084  | Members, Inventory |
+| reservations | Matej  | ogen          | 8085  | Catalog, Inventory |
+| reviews      | Matej  | ogen          | 8086  | Loans              |
 
-Vsaka storitev ima svojo SQLite bazo (GORM) in svoj Docker volumen.
+Vsaka storitev ima svojo SQLite bazo (GORM) in svoj Docker volumen. Trenutna izvedba uporablja ogen za vseh šest storitev.
+Uskladitev zahteve glede ogrodij je odprta v [#1](https://github.com/Gjoce/SUA-project/issues/1).
 
 Vsaka storitev sama izpostavi svojo dokumentacijo: Swagger UI na `http://localhost:<vrata>/docs/`, specifikacijo pa na
 `/docs/openapi.yaml` in `/docs/openapi.json` (ogen `server/swagger_ui`, nastavljeno v `.ogen.yml` vsake storitve).
@@ -59,8 +60,7 @@ Ostala opravila: `mise run generate` (ponovno generiranje kode ogen po spremembi
 
 ## Predvidena struktura Go storitve
 
-Vse storitve uporabljajo Go, ogen in GORM. Loans, Reservations in Reviews uporabljajo dve skupni komponenti za
-HTTP in SQLite iz `services/common/`.
+Vse storitve uporabljajo Go, ogen in GORM. Vsaka ima svoj Go modul, Dockerfile in paket `log/` ter se z drugimi storitvami povezuje prek HTTP.
 
 ```
 services/<ime>/

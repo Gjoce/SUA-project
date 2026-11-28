@@ -11,7 +11,6 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"library/common/httpx"
 	"library/loans/model"
 	"library/loans/repository"
 )
@@ -31,7 +30,7 @@ func (l *testLibrary) ChangeCopyStatus(_ context.Context, _ int64, from, to stri
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.status != from {
-		return httpx.ErrConflict
+		return ErrConflict
 	}
 	l.status = to
 	return nil
@@ -111,7 +110,7 @@ func TestOnlyOneConcurrentLoanCanBorrowTheSameCopy(t *testing.T) {
 		switch err := <-results; {
 		case err == nil:
 			successes++
-		case errors.Is(err, httpx.ErrConflict):
+		case errors.Is(err, ErrConflict):
 			conflicts++
 		default:
 			t.Fatal(err)

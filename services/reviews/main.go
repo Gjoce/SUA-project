@@ -1,15 +1,24 @@
 package main
 
 import (
-	"github.com/gofiber/fiber/v3"
-	"github.com/gofiber/fiber/v3/middleware/adaptor"
-	"github.com/gofiber/fiber/v3/middleware/logger"
-	"github.com/gofiber/fiber/v3/middleware/recover"
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
 
-	"library/common/httpx"
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+
 	"library/reviews/client"
 	"library/reviews/config"
 	"library/reviews/handler"
+	"library/reviews/log"
 	"library/reviews/model"
 	api "library/reviews/ogen"
 	"library/reviews/repository"
@@ -18,18 +27,67 @@ import (
 
 func main() {
 	cfg := config.Load()
-	db := httpx.OpenDatabase(cfg.DBPath, &model.Review{}, &model.Report{})
-	repo := repository.NewReviewRepository(db)
-	dependency := client.NewLoansClient(cfg.LoansURL, cfg.ServiceToken)
-	app := handler.NewHandler(service.NewReviewService(repo, dependency))
+	db := initializeDatabase(cfg)
+	server := initializeHTTPServer(cfg, db)
+	run(server)
+}
 
-	apiServer, err := api.NewServer(app, api.WithDocs("/docs"))
-	if err != nil {
-		httpx.Fatal("create ogen server", err)
+func initializeDatabase(cfg config.Config) *gorm.DB {
+	if err := os.MkdirAll(filepath.Dir(cfg.DBPath), 0o755); err != nil {
+		log.Fatal("create database directory", err)
 	}
 
-	router := fiber.New(fiber.Config{BodyLimit: 64 << 10})
-	router.Use(logger.New(), recover.New())
-	router.All("/*", adaptor.HTTPHandler(apiServer))
-	httpx.Run(cfg.Port, adaptor.FiberApp(router))
+	dsn := cfg.DBPath + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)"
+	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{
+		TranslateError: true,
+		Logger:         logger.New(slog.NewLogLogger(log.Logger.Handler(), slog.LevelWarn), logger.Config{LogLevel: logger.Warn, IgnoreRecordNotFoundError: true}),
+	})
+	if err != nil {
+		log.Fatal("open database", err)
+	}
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Fatal("initialize database", err)
+	}
+	sqlDB.SetMaxOpenConns(1)
+
+	if err := db.AutoMigrate(&model.Review{}, &model.Report{}); err != nil {
+		log.Fatal("migrate database", err)
+	}
+
+	return db
+}
+
+func initializeHTTPServer(cfg config.Config, db *gorm.DB) *http.Server {
+	app := service.NewReviewService(
+		repository.NewReviewRepository(db),
+		client.NewLoansClient(cfg.LoansURL, cfg.ServiceToken),
+	)
+
+	apiServer, err := api.NewServer(handler.NewHandler(app), api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	if err != nil {
+		log.Fatal("create ogen server", err)
+	}
+
+	return &http.Server{Addr: ":" + cfg.Port, Handler: apiServer, ReadHeaderTimeout: 5 * time.Second}
+}
+
+func run(server *http.Server) {
+	go func() {
+		log.Logger.Info("reviews listening", "addr", server.Addr)
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal("listen", err)
+		}
+	}()
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	<-ctx.Done()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Logger.Error("shutdown", "error", err)
+	}
 }

@@ -3,11 +3,10 @@ package service
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"sync"
 	"time"
 
-	"library/common/httpx"
+	"library/loans/log"
 	"library/loans/model"
 	"library/loans/repository"
 )
@@ -47,7 +46,7 @@ func (s *LoanService) Create(ctx context.Context, memberID, bookID, copyID int64
 		return nil, err
 	}
 	if !active {
-		return nil, fmt.Errorf("%w: member is not active", httpx.ErrForbidden)
+		return nil, fmt.Errorf("%w: member is not active", ErrForbidden)
 	}
 	unlock := s.lockCopy(copyID)
 	defer unlock()
@@ -56,7 +55,7 @@ func (s *LoanService) Create(ctx context.Context, memberID, bookID, copyID int64
 		return nil, err
 	}
 	if !matches {
-		return nil, fmt.Errorf("%w: copy does not belong to this book", httpx.ErrInvalid)
+		return nil, fmt.Errorf("%w: copy does not belong to this book", ErrInvalid)
 	}
 	if err := s.library.ChangeCopyStatus(ctx, copyID, available, onLoan); err != nil {
 		return nil, err
@@ -83,7 +82,7 @@ func (s *LoanService) Return(ctx context.Context, id int64) (*model.Loan, error)
 		return nil, err
 	}
 	if loan.Status != model.Active {
-		return nil, fmt.Errorf("%w: loan already returned", httpx.ErrConflict)
+		return nil, fmt.Errorf("%w: loan already returned", ErrConflict)
 	}
 	if err := s.library.ChangeCopyStatus(ctx, loan.CopyID, onLoan, available); err != nil {
 		return nil, err
@@ -97,14 +96,14 @@ func (s *LoanService) Return(ctx context.Context, id int64) (*model.Loan, error)
 
 func (s *LoanService) SetDueDate(ctx context.Context, id int64, dueAt time.Time) (*model.Loan, error) {
 	if !dueAt.After(time.Now()) {
-		return nil, fmt.Errorf("%w: due date must be in the future", httpx.ErrInvalid)
+		return nil, fmt.Errorf("%w: due date must be in the future", ErrInvalid)
 	}
 	loan, err := s.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 	if loan.Status != model.Active {
-		return nil, fmt.Errorf("%w: only an active loan has a due date", httpx.ErrConflict)
+		return nil, fmt.Errorf("%w: only an active loan has a due date", ErrConflict)
 	}
 	if err := s.repo.Update(ctx, id, model.Active, map[string]any{"due_at": dueAt.UTC()}); err != nil {
 		return nil, err
@@ -131,7 +130,7 @@ func (s *LoanService) Delete(ctx context.Context, id int64) error {
 		return err
 	}
 	if loan.Status != model.Returned {
-		return fmt.Errorf("%w: return the copy before deleting the loan", httpx.ErrConflict)
+		return fmt.Errorf("%w: return the copy before deleting the loan", ErrConflict)
 	}
 	return s.repo.DeleteReturned(ctx, id)
 }
@@ -151,8 +150,8 @@ func (s *LoanService) compensate(ctx context.Context, copyID int64, from, to str
 	recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	if err := s.library.ChangeCopyStatus(recovery, copyID, from, to); err != nil {
-		slog.Error("inventory compensation failed", "copyID", copyID, "error", err, "original", original)
-		return httpx.ErrUnavailable
+		log.Logger.Error("inventory compensation failed", "copyID", copyID, "error", err, "original", original)
+		return ErrUnavailable
 	}
 	return original
 }

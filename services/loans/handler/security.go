@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/subtle"
 
-	"library/common/httpx"
 	api "library/loans/ogen"
+	"library/loans/service"
 )
 
 type Security struct{ token string }
@@ -14,7 +14,7 @@ func NewSecurity(token string) *Security { return &Security{token: token} }
 
 func (s *Security) HandleServiceToken(ctx context.Context, _ api.OperationName, token api.ServiceToken) (context.Context, error) {
 	if s.token == "" || subtle.ConstantTimeCompare([]byte(s.token), []byte(token.APIKey)) != 1 {
-		return ctx, httpx.ErrUnauthorized
+		return ctx, service.ErrUnauthorized
 	}
 	return ctx, nil
 }
