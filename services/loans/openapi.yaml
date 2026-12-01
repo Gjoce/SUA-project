@@ -1,0 +1,282 @@
+openapi: "3.0.3"
+info:
+  title: Loans service
+  version: "1.0.0"
+servers:
+  -
+    url: http://127.0.0.1:8084
+    description: Direct
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+  /loans:
+    get:
+      tags:
+        - loans
+      operationId: listLoans
+      summary: List loans with optional member, book and status filters
+      parameters:
+        -
+          name: memberId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        -
+          name: bookId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - returned
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+    post:
+      tags:
+        - loans
+      operationId: createLoan
+      summary: Borrow an available copy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+  /loans/{loanId}:
+    parameters:
+      -
+        name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - loans
+      operationId: getLoan
+      summary: Read a loan
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+    put:
+      tags:
+        - loans
+      operationId: updateLoan
+      summary: Set the due date of an active loan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanUpdate"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+    patch:
+      tags:
+        - loans
+      operationId: returnLoanLegacy
+      summary: "Return a borrowed copy (legacy)"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - loans
+      operationId: deleteLoan
+      summary: Delete a returned loan
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+  /loans/{loanId}/return:
+    parameters:
+      -
+        name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - loans
+      operationId: returnLoan
+      summary: Return a borrowed copy
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+  /loans/{loanId}/note:
+    parameters:
+      -
+        name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    put:
+      tags:
+        - loans
+      operationId: setLoanNote
+      summary: Replace the loan note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        default:
+          $ref: "#/components/responses/Default"
+    delete:
+      tags:
+        - loans
+      operationId: clearLoanNote
+      summary: Clear the loan note
+      responses:
+        "204":
+          description: Completed
+        default:
+          $ref: "#/components/responses/Default"
+  /internal/loans/eligibility:
+    get:
+      tags:
+        - loans
+      operationId: checkEligibility
+      summary: "Check a completed loan (internal)"
+      security:
+        -
+          ServiceToken: []
+      parameters:
+        -
+          name: memberId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        -
+          name: bookId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Eligibility"
+        default:
+          $ref: "#/components/responses/Default"
+components:
+  securitySchemes:
+    ServiceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Loan:
+      $ref: "schemas/loan.yaml#/Loan"
+    LoanInput:
+      $ref: "schemas/loan_input.yaml#/LoanInput"
+    LoanUpdate:
+      $ref: "schemas/loan_update.yaml#/LoanUpdate"
+    NoteInput:
+      $ref: "schemas/note_input.yaml#/NoteInput"
+    Eligibility:
+      $ref: "schemas/eligibility.yaml#/Eligibility"
+    Health:
+      $ref: "schemas/health.yaml#/Health"
+    Error:
+      $ref: "schemas/error.yaml#/Error"

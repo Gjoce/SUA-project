@@ -1,0 +1,24 @@
+Report:
+  type: object
+  required:
+    - id
+    - reviewId
+    - memberId
+    - reason
+  properties:
+    id:
+      type: integer
+      format: int64
+      minimum: 1
+    reviewId:
+      type: integer
+      format: int64
+      minimum: 1
+    memberId:
+      type: integer
+      format: int64
+      minimum: 1
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500

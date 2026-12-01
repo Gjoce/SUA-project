@@ -1,0 +1,7 @@
+Eligibility:
+  type: object
+  required:
+    - eligible
+  properties:
+    eligible:
+      type: boolean

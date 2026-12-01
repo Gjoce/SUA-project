@@ -1,0 +1,23 @@
+ReviewInput:
+  type: object
+  required:
+    - memberId
+    - bookId
+    - rating
+    - comment
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      minimum: 1
+    bookId:
+      type: integer
+      format: int64
+      minimum: 1
+    rating:
+      type: integer
+      minimum: 1
+      maximum: 5
+    comment:
+      type: string
+      maxLength: 500
