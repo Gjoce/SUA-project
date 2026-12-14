@@ -1,0 +1,46 @@
+:8080 {
+	@api path /api /api/*
+	handle @api {
+		uri strip_prefix /api
+
+		@members path /auth/* /members /members/*
+		handle @members {
+			reverse_proxy members:8080
+		}
+
+		@inventory path /books/*/availability /copies /copies/* /locations /locations/*
+		handle @inventory {
+			reverse_proxy inventory:8080
+		}
+
+		@reviews path /books/*/reviews /reviews /reviews/*
+		handle @reviews {
+			reverse_proxy reviews:8080
+		}
+
+		@catalog path /books /books/* /genres /genres/*
+		handle @catalog {
+			reverse_proxy catalog:8080
+		}
+
+		@loans path /loans /loans/*
+		handle @loans {
+			reverse_proxy loans:8080
+		}
+
+		@reservations path /reservations /reservations/*
+		handle @reservations {
+			reverse_proxy reservations:8080
+		}
+
+		handle {
+			respond 404
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
