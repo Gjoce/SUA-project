@@ -7,6 +7,7 @@ import (
 
 	"github.com/ogen-go/ogen/ogenerrors"
 
+	"library/members/log"
 	api "library/members/ogen"
 	"library/members/service"
 )
@@ -39,7 +40,10 @@ func (h *Handler) NewError(ctx context.Context, err error) *api.DefaultStatusCod
 		status = http.StatusBadRequest
 	}
 
-	if status != http.StatusInternalServerError {
+	if status == http.StatusInternalServerError {
+		log.Logger.ErrorContext(ctx, err.Error())
+	} else {
+		log.Logger.WarnContext(ctx, err.Error())
 		message = err.Error()
 	}
 

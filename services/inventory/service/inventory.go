@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -57,24 +58,24 @@ func (s *InventoryService) GetCopy(id int64) (*model.Copy, error) {
 	return c, err
 }
 
-func (s *InventoryService) CreateCopy(in CopyInput) (*model.Copy, error) {
-	return s.saveCopy(&model.Copy{Status: model.StatusAvailable}, in)
+func (s *InventoryService) CreateCopy(ctx context.Context, in CopyInput) (*model.Copy, error) {
+	return s.saveCopy(ctx, &model.Copy{Status: model.StatusAvailable}, in)
 }
 
-func (s *InventoryService) UpdateCopy(id int64, in CopyInput) (*model.Copy, error) {
+func (s *InventoryService) UpdateCopy(ctx context.Context, id int64, in CopyInput) (*model.Copy, error) {
 	c, err := s.GetCopy(id)
 	if err != nil {
 		return nil, err
 	}
 
-	return s.saveCopy(c, in)
+	return s.saveCopy(ctx, c, in)
 }
 
-func (s *InventoryService) saveCopy(c *model.Copy, in CopyInput) (*model.Copy, error) {
+func (s *InventoryService) saveCopy(ctx context.Context, c *model.Copy, in CopyInput) (*model.Copy, error) {
 	if c.BookID != in.BookID {
-		exists, err := s.catalog.BookExists(in.BookID)
+		exists, err := s.catalog.BookExists(ctx, in.BookID)
 		if err != nil {
-			log.Logger.Error("catalog unreachable", "error", err)
+			log.Logger.ErrorContext(ctx, "catalog unreachable", "error", err)
 
 			return nil, fmt.Errorf("%w: catalog service is unreachable", ErrUnavailable)
 		}

@@ -1,0 +1,39 @@
+LogEntry:
+  type: object
+
+  required:
+    - id
+    - timestamp
+    - level
+    - url
+    - correlationId
+    - service
+    - message
+    - importedAt
+
+  properties:
+    id:
+      type: integer
+      format: int64
+    timestamp:
+      type: string
+      format: date-time
+      description: When the service wrote the log
+    level:
+      type: string
+      example: INFO
+    url:
+      type: string
+      example: http://localhost:8082/books
+    correlationId:
+      type: string
+    service:
+      type: string
+      example: catalog
+    message:
+      type: string
+      example: GET /books 200 (1.2ms)
+    importedAt:
+      type: string
+      format: date-time
+      description: When POST /logs moved it from RabbitMQ into the database

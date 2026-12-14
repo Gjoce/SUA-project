@@ -7,6 +7,7 @@ import (
 
 	"github.com/ogen-go/ogen/ogenerrors"
 
+	"library/inventory/log"
 	api "library/inventory/ogen"
 	"library/inventory/service"
 )
@@ -41,7 +42,10 @@ func (h *Handler) NewError(ctx context.Context, err error) *api.DefaultStatusCod
 		status = http.StatusServiceUnavailable
 	}
 
-	if status != http.StatusInternalServerError {
+	if status == http.StatusInternalServerError {
+		log.Logger.ErrorContext(ctx, err.Error())
+	} else {
+		log.Logger.WarnContext(ctx, err.Error())
 		message = err.Error()
 	}
 

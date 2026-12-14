@@ -1,10 +1,13 @@
 package client
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
 	"time"
+
+	"library/inventory/log"
 )
 
 type CatalogClient struct {
@@ -19,8 +22,14 @@ func NewCatalogClient(baseURL string) *CatalogClient {
 	}
 }
 
-func (c *CatalogClient) BookExists(bookID int64) (bool, error) {
-	res, err := c.http.Get(fmt.Sprintf("%s/books/%d", c.baseURL, bookID))
+func (c *CatalogClient) BookExists(ctx context.Context, bookID int64) (bool, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s/books/%d", c.baseURL, bookID), nil)
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set(log.CorrelationHeader, log.CorrelationID(ctx))
+
+	res, err := c.http.Do(req)
 	if err != nil {
 		return false, err
 	}
