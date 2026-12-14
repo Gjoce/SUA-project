@@ -56,14 +56,27 @@ func initializeDatabase(cfg config.Config) *gorm.DB {
 }
 
 func initializeHTTPServer(cfg config.Config, db *gorm.DB) *http.Server {
-	memberService := service.NewMemberService(repository.NewMemberRepository(db))
+	memberService := service.NewMemberService(repository.NewMemberRepository(db), []byte(cfg.JWTSecret))
+	seedLibrarian(cfg, memberService)
 
-	apiServer, err := api.NewServer(handler.NewHandler(memberService), api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	h := handler.NewHandler(memberService, []byte(cfg.JWTSecret))
+
+	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
 	if err != nil {
 		log.Fatal("create ogen server", err)
 	}
 
 	return &http.Server{Addr: ":" + cfg.Port, Handler: apiServer, ReadHeaderTimeout: 5 * time.Second}
+}
+
+func seedLibrarian(cfg config.Config, memberService *service.MemberService) {
+	created, err := memberService.EnsureLibrarian(cfg.AdminEmail, cfg.AdminPassword)
+	if err != nil {
+		log.Fatal("seed librarian", err)
+	}
+	if created {
+		log.Logger.Info("created bootstrap librarian", "email", cfg.AdminEmail)
+	}
 }
 
 func run(server *http.Server) {

@@ -5,23 +5,32 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/ogen-go/ogen/ogenerrors"
+
 	api "library/inventory/ogen"
 	"library/inventory/service"
 )
 
 type Handler struct {
 	inventory *service.InventoryService
+	jwtSecret []byte
 }
 
-func NewHandler(inventory *service.InventoryService) *Handler {
-	return &Handler{inventory: inventory}
+func NewHandler(inventory *service.InventoryService, jwtSecret []byte) *Handler {
+	return &Handler{inventory: inventory, jwtSecret: jwtSecret}
 }
 
 func (h *Handler) NewError(ctx context.Context, err error) *api.DefaultStatusCode {
 	status := http.StatusInternalServerError
 	message := "internal server error"
 
+	var securityErr *ogenerrors.SecurityError
+
 	switch {
+	case errors.Is(err, service.ErrUnauthorized), errors.As(err, &securityErr):
+		status = http.StatusUnauthorized
+	case errors.Is(err, service.ErrForbidden):
+		status = http.StatusForbidden
 	case errors.Is(err, service.ErrNotFound):
 		status = http.StatusNotFound
 	case errors.Is(err, service.ErrConflict):

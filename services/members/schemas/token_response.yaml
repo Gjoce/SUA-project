@@ -1,0 +1,15 @@
+TokenResponse:
+  type: object
+  required:
+    - accessToken
+    - tokenType
+    - expiresIn
+  properties:
+    accessToken:
+      type: string
+    tokenType:
+      type: string
+      example: Bearer
+    expiresIn:
+      type: integer
+      description: Seconds until the token expires

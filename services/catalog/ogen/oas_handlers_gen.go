@@ -35,7 +35,7 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 
 // handleCreateBookRequest handles createBook operation.
 //
-// Add a book.
+// Add a book (LIBRARIAN).
 //
 // POST /books
 func (s *Server) handleCreateBookRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -109,6 +109,52 @@ func (s *Server) handleCreateBookRequest(args [0]string, argsEscaped bool, w htt
 			ID:   "createBook",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateBookOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeCreateBookRequest(r)
@@ -132,7 +178,7 @@ func (s *Server) handleCreateBookRequest(args [0]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CreateBookOperation,
-			OperationSummary: "Add a book",
+			OperationSummary: "Add a book (LIBRARIAN)",
 			OperationID:      "createBook",
 			Body:             request,
 			RawBody:          rawBody,
@@ -189,7 +235,7 @@ func (s *Server) handleCreateBookRequest(args [0]string, argsEscaped bool, w htt
 
 // handleCreateGenreRequest handles createGenre operation.
 //
-// Add a genre.
+// Add a genre (LIBRARIAN).
 //
 // POST /genres
 func (s *Server) handleCreateGenreRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -263,6 +309,52 @@ func (s *Server) handleCreateGenreRequest(args [0]string, argsEscaped bool, w ht
 			ID:   "createGenre",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateGenreOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeCreateGenreRequest(r)
@@ -286,7 +378,7 @@ func (s *Server) handleCreateGenreRequest(args [0]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CreateGenreOperation,
-			OperationSummary: "Add a genre",
+			OperationSummary: "Add a genre (LIBRARIAN)",
 			OperationID:      "createGenre",
 			Body:             request,
 			RawBody:          rawBody,
@@ -343,7 +435,7 @@ func (s *Server) handleCreateGenreRequest(args [0]string, argsEscaped bool, w ht
 
 // handleDeleteBookRequest handles deleteBook operation.
 //
-// Remove a book.
+// Remove a book (LIBRARIAN).
 //
 // DELETE /books/{bookId}
 func (s *Server) handleDeleteBookRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -417,6 +509,52 @@ func (s *Server) handleDeleteBookRequest(args [1]string, argsEscaped bool, w htt
 			ID:   "deleteBook",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteBookOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeDeleteBookParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -435,7 +573,7 @@ func (s *Server) handleDeleteBookRequest(args [1]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteBookOperation,
-			OperationSummary: "Remove a book",
+			OperationSummary: "Remove a book (LIBRARIAN)",
 			OperationID:      "deleteBook",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -497,7 +635,7 @@ func (s *Server) handleDeleteBookRequest(args [1]string, argsEscaped bool, w htt
 
 // handleDeleteGenreRequest handles deleteGenre operation.
 //
-// Remove an unused genre; 409 while books still use it.
+// Remove an unused genre; 409 while books still use it (LIBRARIAN).
 //
 // DELETE /genres/{genreId}
 func (s *Server) handleDeleteGenreRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -571,6 +709,52 @@ func (s *Server) handleDeleteGenreRequest(args [1]string, argsEscaped bool, w ht
 			ID:   "deleteGenre",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteGenreOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeDeleteGenreParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -589,7 +773,7 @@ func (s *Server) handleDeleteGenreRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteGenreOperation,
-			OperationSummary: "Remove an unused genre; 409 while books still use it",
+			OperationSummary: "Remove an unused genre; 409 while books still use it (LIBRARIAN)",
 			OperationID:      "deleteGenre",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1233,7 +1417,7 @@ func (s *Server) handleListGenresRequest(args [0]string, argsEscaped bool, w htt
 
 // handleUpdateBookRequest handles updateBook operation.
 //
-// Replace a book.
+// Replace a book (LIBRARIAN).
 //
 // PUT /books/{bookId}
 func (s *Server) handleUpdateBookRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1307,6 +1491,52 @@ func (s *Server) handleUpdateBookRequest(args [1]string, argsEscaped bool, w htt
 			ID:   "updateBook",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateBookOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeUpdateBookParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -1340,7 +1570,7 @@ func (s *Server) handleUpdateBookRequest(args [1]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UpdateBookOperation,
-			OperationSummary: "Replace a book",
+			OperationSummary: "Replace a book (LIBRARIAN)",
 			OperationID:      "updateBook",
 			Body:             request,
 			RawBody:          rawBody,
@@ -1402,7 +1632,7 @@ func (s *Server) handleUpdateBookRequest(args [1]string, argsEscaped bool, w htt
 
 // handleUpdateGenreRequest handles updateGenre operation.
 //
-// Rename a genre.
+// Rename a genre (LIBRARIAN).
 //
 // PUT /genres/{genreId}
 func (s *Server) handleUpdateGenreRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1476,6 +1706,52 @@ func (s *Server) handleUpdateGenreRequest(args [1]string, argsEscaped bool, w ht
 			ID:   "updateGenre",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateGenreOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeUpdateGenreParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -1509,7 +1785,7 @@ func (s *Server) handleUpdateGenreRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UpdateGenreOperation,
-			OperationSummary: "Rename a genre",
+			OperationSummary: "Rename a genre (LIBRARIAN)",
 			OperationID:      "updateGenre",
 			Body:             request,
 			RawBody:          rawBody,

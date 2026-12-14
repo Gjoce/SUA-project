@@ -12,17 +12,19 @@ import (
 
 var (
 	rn1AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"POST": "Authorization,Content-Type",
 	}
 	rn5AllowedHeaders = map[string]string{
-		"PATCH": "Content-Type",
-		"PUT":   "Content-Type",
+		"DELETE": "Authorization",
+		"PATCH":  "Authorization,Content-Type",
+		"PUT":    "Authorization,Content-Type",
 	}
 	rn3AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"POST": "Authorization,Content-Type",
 	}
 	rn7AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
+		"DELETE": "Authorization",
+		"PUT":    "Authorization,Content-Type",
 	}
 )
 
@@ -468,7 +470,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = CreateCopyOperation
-						r.summary = "Add a physical copy of a catalog book; the book is verified with Catalog"
+						r.summary = "Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN)"
 						r.operationID = "createCopy"
 						r.operationGroup = ""
 						r.pathPattern = "/copies"
@@ -502,7 +504,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = DeleteCopyOperation
-							r.summary = "Remove a copy; 409 while it is on loan"
+							r.summary = "Remove a copy; 409 while it is on loan (LIBRARIAN)"
 							r.operationID = "deleteCopy"
 							r.operationGroup = ""
 							r.pathPattern = "/copies/{copyId}"
@@ -520,7 +522,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PATCH":
 							r.name = SetCopyStatusOperation
-							r.summary = "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed.\n"
+							r.summary = "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan)"
 							r.operationID = "setCopyStatus"
 							r.operationGroup = ""
 							r.pathPattern = "/copies/{copyId}"
@@ -529,7 +531,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PUT":
 							r.name = UpdateCopyOperation
-							r.summary = "Replace book, barcode and location of a copy; status is changed with PATCH"
+							r.summary = "Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN)"
 							r.operationID = "updateCopy"
 							r.operationGroup = ""
 							r.pathPattern = "/copies/{copyId}"
@@ -589,7 +591,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = CreateLocationOperation
-						r.summary = "Add a location"
+						r.summary = "Add a location (LIBRARIAN)"
 						r.operationID = "createLocation"
 						r.operationGroup = ""
 						r.pathPattern = "/locations"
@@ -623,7 +625,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = DeleteLocationOperation
-							r.summary = "Remove an empty location; 409 while copies are shelved there"
+							r.summary = "Remove an empty location; 409 while copies are shelved there (LIBRARIAN)"
 							r.operationID = "deleteLocation"
 							r.operationGroup = ""
 							r.pathPattern = "/locations/{locationId}"
@@ -632,7 +634,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PUT":
 							r.name = UpdateLocationOperation
-							r.summary = "Replace a location"
+							r.summary = "Replace a location (LIBRARIAN)"
 							r.operationID = "updateLocation"
 							r.operationGroup = ""
 							r.pathPattern = "/locations/{locationId}"

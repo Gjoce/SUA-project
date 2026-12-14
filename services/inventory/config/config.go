@@ -4,6 +4,7 @@ import "os"
 
 type Config struct {
 	Port       string
+	JWTSecret  string
 	DBPath     string
 	CatalogURL string
 }
@@ -11,6 +12,7 @@ type Config struct {
 func Load() Config {
 	return Config{
 		Port:       env("PORT", "8083"),
+		JWTSecret:  env("JWT_SECRET", "dev-secret-change-me"),
 		DBPath:     env("DB_PATH", "../../build/inventory.db"),
 		CatalogURL: env("CATALOG_URL", "http://localhost:8082"),
 	}

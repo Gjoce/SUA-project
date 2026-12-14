@@ -24,6 +24,18 @@ func (r *MemberRepository) FindByID(id int64, tx ...*gorm.DB) (*model.Member, er
 	return &member, conn(r.db, tx).First(&member, id).Error
 }
 
+func (r *MemberRepository) FindByEmail(email string, tx ...*gorm.DB) (*model.Member, error) {
+	var member model.Member
+
+	return &member, conn(r.db, tx).Where("email = ?", email).First(&member).Error
+}
+
+func (r *MemberRepository) CountByRole(role string, tx ...*gorm.DB) (int64, error) {
+	var n int64
+
+	return n, conn(r.db, tx).Model(&model.Member{}).Where("role = ?", role).Count(&n).Error
+}
+
 func (r *MemberRepository) List(query, status string, tx ...*gorm.DB) ([]model.Member, error) {
 	db := conn(r.db, tx).Order("id")
 	if query != "" {

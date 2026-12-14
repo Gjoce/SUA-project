@@ -63,7 +63,9 @@ func initializeHTTPServer(cfg config.Config, db *gorm.DB) *http.Server {
 		client.NewCatalogClient(cfg.CatalogURL),
 	)
 
-	apiServer, err := api.NewServer(handler.NewHandler(inventoryService), api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	h := handler.NewHandler(inventoryService, []byte(cfg.JWTSecret))
+
+	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
 	if err != nil {
 		log.Fatal("create ogen server", err)
 	}

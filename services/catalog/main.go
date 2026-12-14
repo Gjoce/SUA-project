@@ -64,7 +64,9 @@ func startServer(cfg config.Config, db *gorm.DB) *http.Server {
 
 	catalogService := service.NewCatalogService(catalogRepo, genreRepo)
 
-	apiServer, err := api.NewServer(handler.NewHandler(catalogService), api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	h := handler.NewHandler(catalogService, []byte(cfg.JWTSecret))
+
+	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
 	if err != nil {
 		log.Fatal("create ogen server", err)
 	}

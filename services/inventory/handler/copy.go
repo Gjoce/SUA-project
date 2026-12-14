@@ -2,7 +2,9 @@ package handler
 
 import (
 	"context"
+	"fmt"
 
+	"library/inventory/auth"
 	"library/inventory/model"
 	api "library/inventory/ogen"
 	"library/inventory/service"
@@ -45,6 +47,10 @@ func (h *Handler) GetCopy(ctx context.Context, params api.GetCopyParams) (*api.C
 }
 
 func (h *Handler) CreateCopy(ctx context.Context, req *api.CopyInput) (*api.Copy, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	c, err := h.inventory.CreateCopy(copyInput(req))
 	if err != nil {
 		return nil, err
@@ -54,6 +60,10 @@ func (h *Handler) CreateCopy(ctx context.Context, req *api.CopyInput) (*api.Copy
 }
 
 func (h *Handler) UpdateCopy(ctx context.Context, req *api.CopyInput, params api.UpdateCopyParams) (*api.Copy, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	c, err := h.inventory.UpdateCopy(params.CopyId, copyInput(req))
 	if err != nil {
 		return nil, err
@@ -63,7 +73,14 @@ func (h *Handler) UpdateCopy(ctx context.Context, req *api.CopyInput, params api
 }
 
 func (h *Handler) SetCopyStatus(ctx context.Context, req *api.CopyStatusChange, params api.SetCopyStatusParams) (*api.Copy, error) {
-	c, err := h.inventory.SetStatus(params.CopyId, string(req.Status), string(req.ExpectedStatus.Or("")))
+	status, expected := req.Status, req.ExpectedStatus.Or("")
+	borrow := status == api.CopyStatusOnLoan && expected == api.CopyStatusAvailable
+	giveBack := status == api.CopyStatusAvailable && expected == api.CopyStatusOnLoan
+	if auth.FromContext(ctx).Role != auth.RoleLibrarian && !borrow && !giveBack {
+		return nil, fmt.Errorf("%w: members can only borrow or return a copy", service.ErrForbidden)
+	}
+
+	c, err := h.inventory.SetStatus(params.CopyId, string(status), string(expected))
 	if err != nil {
 		return nil, err
 	}
@@ -72,6 +89,10 @@ func (h *Handler) SetCopyStatus(ctx context.Context, req *api.CopyStatusChange, 
 }
 
 func (h *Handler) DeleteCopy(ctx context.Context, params api.DeleteCopyParams) error {
+	if err := requireLibrarian(ctx); err != nil {
+		return err
+	}
+
 	return h.inventory.DeleteCopy(params.CopyId)
 }
 

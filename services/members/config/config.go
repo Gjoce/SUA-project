@@ -3,14 +3,20 @@ package config
 import "os"
 
 type Config struct {
-	Port   string
-	DBPath string
+	Port          string
+	JWTSecret     string
+	DBPath        string
+	AdminEmail    string
+	AdminPassword string
 }
 
 func Load() Config {
 	return Config{
-		Port:   env("PORT", "8081"),
-		DBPath: env("DB_PATH", "../../build/members.db"),
+		Port:          env("PORT", "8081"),
+		JWTSecret:     env("JWT_SECRET", "dev-secret-change-me"),
+		DBPath:        env("DB_PATH", "../../build/members.db"),
+		AdminEmail:    env("ADMIN_EMAIL", "admin@library.si"),
+		AdminPassword: env("ADMIN_PASSWORD", "admin12345"),
 	}
 }
 

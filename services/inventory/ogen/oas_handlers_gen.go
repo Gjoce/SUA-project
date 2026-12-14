@@ -35,7 +35,7 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 
 // handleCreateCopyRequest handles createCopy operation.
 //
-// Add a physical copy of a catalog book; the book is verified with Catalog.
+// Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN).
 //
 // POST /copies
 func (s *Server) handleCreateCopyRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -109,6 +109,52 @@ func (s *Server) handleCreateCopyRequest(args [0]string, argsEscaped bool, w htt
 			ID:   "createCopy",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateCopyOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeCreateCopyRequest(r)
@@ -132,7 +178,7 @@ func (s *Server) handleCreateCopyRequest(args [0]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CreateCopyOperation,
-			OperationSummary: "Add a physical copy of a catalog book; the book is verified with Catalog",
+			OperationSummary: "Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN)",
 			OperationID:      "createCopy",
 			Body:             request,
 			RawBody:          rawBody,
@@ -189,7 +235,7 @@ func (s *Server) handleCreateCopyRequest(args [0]string, argsEscaped bool, w htt
 
 // handleCreateLocationRequest handles createLocation operation.
 //
-// Add a location.
+// Add a location (LIBRARIAN).
 //
 // POST /locations
 func (s *Server) handleCreateLocationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -263,6 +309,52 @@ func (s *Server) handleCreateLocationRequest(args [0]string, argsEscaped bool, w
 			ID:   "createLocation",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateLocationOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeCreateLocationRequest(r)
@@ -286,7 +378,7 @@ func (s *Server) handleCreateLocationRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CreateLocationOperation,
-			OperationSummary: "Add a location",
+			OperationSummary: "Add a location (LIBRARIAN)",
 			OperationID:      "createLocation",
 			Body:             request,
 			RawBody:          rawBody,
@@ -343,7 +435,7 @@ func (s *Server) handleCreateLocationRequest(args [0]string, argsEscaped bool, w
 
 // handleDeleteCopyRequest handles deleteCopy operation.
 //
-// Remove a copy; 409 while it is on loan.
+// Remove a copy; 409 while it is on loan (LIBRARIAN).
 //
 // DELETE /copies/{copyId}
 func (s *Server) handleDeleteCopyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -417,6 +509,52 @@ func (s *Server) handleDeleteCopyRequest(args [1]string, argsEscaped bool, w htt
 			ID:   "deleteCopy",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteCopyOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeDeleteCopyParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -435,7 +573,7 @@ func (s *Server) handleDeleteCopyRequest(args [1]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteCopyOperation,
-			OperationSummary: "Remove a copy; 409 while it is on loan",
+			OperationSummary: "Remove a copy; 409 while it is on loan (LIBRARIAN)",
 			OperationID:      "deleteCopy",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -497,7 +635,7 @@ func (s *Server) handleDeleteCopyRequest(args [1]string, argsEscaped bool, w htt
 
 // handleDeleteLocationRequest handles deleteLocation operation.
 //
-// Remove an empty location; 409 while copies are shelved there.
+// Remove an empty location; 409 while copies are shelved there (LIBRARIAN).
 //
 // DELETE /locations/{locationId}
 func (s *Server) handleDeleteLocationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -571,6 +709,52 @@ func (s *Server) handleDeleteLocationRequest(args [1]string, argsEscaped bool, w
 			ID:   "deleteLocation",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteLocationOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeDeleteLocationParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -589,7 +773,7 @@ func (s *Server) handleDeleteLocationRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteLocationOperation,
-			OperationSummary: "Remove an empty location; 409 while copies are shelved there",
+			OperationSummary: "Remove an empty location; 409 while copies are shelved there (LIBRARIAN)",
 			OperationID:      "deleteLocation",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1389,7 +1573,7 @@ func (s *Server) handleListLocationsRequest(args [0]string, argsEscaped bool, w 
 //
 // Atomically change the status of a copy (used by the Loans service). With expectedStatus set the
 // change only happens if the copy is currently in that status, otherwise 409, so two concurrent loans
-// of the last copy can't both succeed.
+// of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan).
 //
 // PATCH /copies/{copyId}
 func (s *Server) handleSetCopyStatusRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1463,6 +1647,52 @@ func (s *Server) handleSetCopyStatusRequest(args [1]string, argsEscaped bool, w 
 			ID:   "setCopyStatus",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SetCopyStatusOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeSetCopyStatusParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -1496,7 +1726,7 @@ func (s *Server) handleSetCopyStatusRequest(args [1]string, argsEscaped bool, w 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SetCopyStatusOperation,
-			OperationSummary: "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed.\n",
+			OperationSummary: "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan)",
 			OperationID:      "setCopyStatus",
 			Body:             request,
 			RawBody:          rawBody,
@@ -1558,7 +1788,7 @@ func (s *Server) handleSetCopyStatusRequest(args [1]string, argsEscaped bool, w 
 
 // handleUpdateCopyRequest handles updateCopy operation.
 //
-// Replace book, barcode and location of a copy; status is changed with PATCH.
+// Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN).
 //
 // PUT /copies/{copyId}
 func (s *Server) handleUpdateCopyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1632,6 +1862,52 @@ func (s *Server) handleUpdateCopyRequest(args [1]string, argsEscaped bool, w htt
 			ID:   "updateCopy",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateCopyOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeUpdateCopyParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -1665,7 +1941,7 @@ func (s *Server) handleUpdateCopyRequest(args [1]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UpdateCopyOperation,
-			OperationSummary: "Replace book, barcode and location of a copy; status is changed with PATCH",
+			OperationSummary: "Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN)",
 			OperationID:      "updateCopy",
 			Body:             request,
 			RawBody:          rawBody,
@@ -1727,7 +2003,7 @@ func (s *Server) handleUpdateCopyRequest(args [1]string, argsEscaped bool, w htt
 
 // handleUpdateLocationRequest handles updateLocation operation.
 //
-// Replace a location.
+// Replace a location (LIBRARIAN).
 //
 // PUT /locations/{locationId}
 func (s *Server) handleUpdateLocationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1801,6 +2077,52 @@ func (s *Server) handleUpdateLocationRequest(args [1]string, argsEscaped bool, w
 			ID:   "updateLocation",
 		}
 	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateLocationOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
 	params, err := decodeUpdateLocationParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
@@ -1834,7 +2156,7 @@ func (s *Server) handleUpdateLocationRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UpdateLocationOperation,
-			OperationSummary: "Replace a location",
+			OperationSummary: "Replace a location (LIBRARIAN)",
 			OperationID:      "updateLocation",
 			Body:             request,
 			RawBody:          rawBody,

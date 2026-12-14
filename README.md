@@ -67,16 +67,16 @@ V Compose vpiši nastavitve v korensko datoteko `.env` in nato zaženi `docker c
 Pri razvoju z Vite uporabi `frontend/.env.local` in po spremembi nastavitve znova zaženi Vite.
 
 - **Možnost A** uporablja `VITE_AUTH_MODE=jwt` (privzeto). Frontend pošlje `{email, password}` na
-  `POST /api/auth/login` in pričakuje `{accessToken}` kot v projektnem PDF-ju. Members izda podpisan JWT s
-  `sub`, `name`, `iat` in `exp`. Storitve preverijo veljavnost in pravice. Javna registracija uporablja
-  `POST /api/auth/register`.
+  `POST /api/auth/login` in pričakuje `{accessToken}` kot v projektnem PDF-ju. Members izda JWT (HS256, velja 1 uro)
+  s `sub` (ID člana), `role`, `iat` in `exp`. Storitve preverijo podpis s skupnim `JWT_SECRET` in pravice.
+  Javna registracija uporablja `POST /api/auth/register` in vedno ustvari vlogo `MEMBER`.
 - **Možnost B** uporablja `VITE_AUTH_MODE=auth0` in nastavitve `VITE_AUTH0_DOMAIN` (domena brez `https://`),
   `VITE_AUTH0_CLIENT_ID` in `VITE_AUTH0_AUDIENCE` (identifikator skupnega knjižničnega API-ja). V Auth0 nastavi
   aplikacijo Single Page Application, vključi Refresh Token Rotation in za API vključi Allow Offline Access.
   Vpiši `http://localhost:8080/auth/callback` med Allowed Callback URLs ter `http://localhost:8080`
   med Allowed Logout URLs in Allowed Web Origins. Za Vite dodaj enake vrednosti z vrati `5173`.
   Auth0 SDK uporablja Universal Login, Authorization Code s PKCE in rotirajoče refresh tokene.
-  Storitve sprejmejo Auth0 access token izbranega izdajatelja in občinstva. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
+  Members, Catalog in Inventory zaenkrat sprejmejo samo lastni JWT iz možnosti A, Auth0 žetonov še ne. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
 - **Skupna pogodba** po prijavi `GET /api/auth/me` z glavo `Authorization: Bearer <token>` vrne objekt Member
   z internim številskim `id`, `name`, `email` in `role` (`MEMBER` ali `LIBRARIAN`). Pri Auth0 Members poveže
   preverjeni zunanji `sub` z internim članom. Frontend uporablja ta profil za prikaz in za `memberId` v obstoječih
@@ -85,7 +85,7 @@ Pri razvoju z Vite uporabi `frontend/.env.local` in po spremembi nastavitve znov
   manjkajoče dovoljenje in ohrani sejo.
 
 Žetoni se hranijo v pomnilniku. V načinu Auth0 se dostopni žeton osveži med odprto sejo. Ob ponovnem nalaganju
-strani aplikacija omogoči novo prijavo. Funkciji za prijavo in profil v Go storitvah sta še predvideni za integracijo.
+strani aplikacija omogoči novo prijavo. Prijava (`POST /auth/login`) in profil (`GET /auth/me`) sta v storitvi Members.
 
 ## Predvidena struktura Go storitve
 
@@ -102,8 +102,10 @@ services/<ime>/
 ├── service/         # poslovna pravila; vrača napake (ErrNotFound, ErrConflict, ...)
 ├── handler/         # EN Handler (handler.go) + ena datoteka na vir (npr. book.go, genre.go)
 │   ├── handler.go   # struct Handler, NewHandler(...) in NewError (napaka -> statusna koda)
+│   ├── security.go  # HandleBearerAuth (ogen) in preverjanje vlog
 │   └── <vir>.go     # operacije vira: klic storitve -> pretvorba v tipe ogen
-├── config/          # nastavitve iz okoljskih spremenljivk (PORT, DB_PATH, ...)
+├── auth/            # preverjanje JWT in vloga v kontekstu (Members tudi izda žeton)
+├── config/          # nastavitve iz okoljskih spremenljivk (PORT, DB_PATH, JWT_SECRET, ...)
 ├── log/             # slog logger (log.Logger), log.Fatal in middleware, ki zabeleži vsak zahtevek
 ├── main.go          # GORM + SQLite, AutoMigrate, povezovanje, strežnik ogen z /docs
 └── Dockerfile       # gradnja z golang:alpine -> izvajanje na alpine (~35 MB)
@@ -114,8 +116,16 @@ Nova končna točka: uredi `openapi.yaml` → `mise run generate` → prevajalni
 ## Dogovori med storitvami
 
 - **ID-ji** so cela števila (`int64`), ne nizi kot v primerih iz PDF-ja.
-- **Avtentikacija uporabnikov** na Go storitvah še čaka na integracijo s prijavo. Trenutni integracijski testi podajo `memberId`.
-  Interni klic Reviews → Loans uporablja `X-Service-Token`. Privzeti Compose token je namenjen lokalnemu testiranju.
+- **JWT** (HS256, skupni `JWT_SECRET`): `sub` = ID člana kot niz, `role` = `MEMBER` | `LIBRARIAN`, `exp`. Vsaka storitev
+  žeton preveri sama, klic na Members ni potreben. Brez žetona `401`, z napačno vlogo `403`.
+  Branje (knjige, žanri, izvodi, razpoložljivost, lokacije) je javno, spreminjanje samo za `LIBRARIAN`.
+  Član vidi in ureja samo svoj račun (vloge in statusa ne more spremeniti).
+- **Klici med storitvami v imenu uporabnika** posredujejo uporabnikovo glavo `Authorization`. Loans tako kliče
+  `GET /members/{id}` in `PATCH /copies/{id}`. Član lahko izvod samo izposodi ali vrne
+  (`available` ↔ `on_loan` z `expectedStatus`), ostale statuse nastavlja knjižničar.
+- **Začetni knjižničar** se ustvari ob zagonu Members iz `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+  (privzeto `admin@library.si` / `admin12345`), če še ne obstaja noben `LIBRARIAN`.
+- Interni klic Reviews → Loans uporablja `X-Service-Token`. Privzeti Compose token je namenjen lokalnemu testiranju.
 - **Klici med storitvami**: znotraj compose uporabi `http://members:8080`, `http://catalog:8080`, `http://inventory:8080`.
 - **Status izvoda**: `available`, `on_loan`, `maintenance`, `lost`. Loans izposodi z
   `PATCH /copies/{id}` `{"status":"on_loan","expectedStatus":"available"}`; 409 pomeni, da je izvod že nekdo zasedel.

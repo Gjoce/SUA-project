@@ -12,6 +12,7 @@ import (
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
+	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/otelogen"
 	"github.com/ogen-go/ogen/uri"
 	"go.opentelemetry.io/otel/attribute"
@@ -30,25 +31,25 @@ func trimTrailingSlashes(u *url.URL) {
 type Invoker interface {
 	// CreateCopy invokes createCopy operation.
 	//
-	// Add a physical copy of a catalog book; the book is verified with Catalog.
+	// Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN).
 	//
 	// POST /copies
 	CreateCopy(ctx context.Context, request *CopyInput) (*Copy, error)
 	// CreateLocation invokes createLocation operation.
 	//
-	// Add a location.
+	// Add a location (LIBRARIAN).
 	//
 	// POST /locations
 	CreateLocation(ctx context.Context, request *LocationInput) (*Location, error)
 	// DeleteCopy invokes deleteCopy operation.
 	//
-	// Remove a copy; 409 while it is on loan.
+	// Remove a copy; 409 while it is on loan (LIBRARIAN).
 	//
 	// DELETE /copies/{copyId}
 	DeleteCopy(ctx context.Context, params DeleteCopyParams) error
 	// DeleteLocation invokes deleteLocation operation.
 	//
-	// Remove an empty location; 409 while copies are shelved there.
+	// Remove an empty location; 409 while copies are shelved there (LIBRARIAN).
 	//
 	// DELETE /locations/{locationId}
 	DeleteLocation(ctx context.Context, params DeleteLocationParams) error
@@ -86,19 +87,19 @@ type Invoker interface {
 	//
 	// Atomically change the status of a copy (used by the Loans service). With expectedStatus set the
 	// change only happens if the copy is currently in that status, otherwise 409, so two concurrent loans
-	// of the last copy can't both succeed.
+	// of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan).
 	//
 	// PATCH /copies/{copyId}
 	SetCopyStatus(ctx context.Context, request *CopyStatusChange, params SetCopyStatusParams) (*Copy, error)
 	// UpdateCopy invokes updateCopy operation.
 	//
-	// Replace book, barcode and location of a copy; status is changed with PATCH.
+	// Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN).
 	//
 	// PUT /copies/{copyId}
 	UpdateCopy(ctx context.Context, request *CopyInput, params UpdateCopyParams) (*Copy, error)
 	// UpdateLocation invokes updateLocation operation.
 	//
-	// Replace a location.
+	// Replace a location (LIBRARIAN).
 	//
 	// PUT /locations/{locationId}
 	UpdateLocation(ctx context.Context, request *LocationInput, params UpdateLocationParams) (*Location, error)
@@ -107,11 +108,12 @@ type Invoker interface {
 // Client implements OAS client.
 type Client struct {
 	serverURL *url.URL
+	sec       SecuritySource
 	baseClient
 }
 
 // NewClient initializes new Client defined by OAS.
-func NewClient(serverURL string, opts ...ClientOption) (*Client, error) {
+func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Client, error) {
 	u, err := url.Parse(serverURL)
 	if err != nil {
 		return nil, err
@@ -124,6 +126,7 @@ func NewClient(serverURL string, opts ...ClientOption) (*Client, error) {
 	}
 	return &Client{
 		serverURL:  u,
+		sec:        sec,
 		baseClient: c,
 	}, nil
 }
@@ -145,7 +148,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 
 // CreateCopy invokes createCopy operation.
 //
-// Add a physical copy of a catalog book; the book is verified with Catalog.
+// Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN).
 //
 // POST /copies
 func (c *Client) CreateCopy(ctx context.Context, request *CopyInput) (*Copy, error) {
@@ -203,6 +206,39 @@ func (c *Client) sendCreateCopy(ctx context.Context, request *CopyInput) (res *C
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateCopyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -228,7 +264,7 @@ func (c *Client) sendCreateCopy(ctx context.Context, request *CopyInput) (res *C
 
 // CreateLocation invokes createLocation operation.
 //
-// Add a location.
+// Add a location (LIBRARIAN).
 //
 // POST /locations
 func (c *Client) CreateLocation(ctx context.Context, request *LocationInput) (*Location, error) {
@@ -286,6 +322,39 @@ func (c *Client) sendCreateLocation(ctx context.Context, request *LocationInput)
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateLocationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -311,7 +380,7 @@ func (c *Client) sendCreateLocation(ctx context.Context, request *LocationInput)
 
 // DeleteCopy invokes deleteCopy operation.
 //
-// Remove a copy; 409 while it is on loan.
+// Remove a copy; 409 while it is on loan (LIBRARIAN).
 //
 // DELETE /copies/{copyId}
 func (c *Client) DeleteCopy(ctx context.Context, params DeleteCopyParams) error {
@@ -384,6 +453,39 @@ func (c *Client) sendDeleteCopy(ctx context.Context, params DeleteCopyParams) (r
 		return res, errors.Wrap(err, "create request")
 	}
 
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteCopyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -409,7 +511,7 @@ func (c *Client) sendDeleteCopy(ctx context.Context, params DeleteCopyParams) (r
 
 // DeleteLocation invokes deleteLocation operation.
 //
-// Remove an empty location; 409 while copies are shelved there.
+// Remove an empty location; 409 while copies are shelved there (LIBRARIAN).
 //
 // DELETE /locations/{locationId}
 func (c *Client) DeleteLocation(ctx context.Context, params DeleteLocationParams) error {
@@ -480,6 +582,39 @@ func (c *Client) sendDeleteLocation(ctx context.Context, params DeleteLocationPa
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteLocationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"
@@ -984,7 +1119,7 @@ func (c *Client) sendListLocations(ctx context.Context) (res []Location, err err
 //
 // Atomically change the status of a copy (used by the Loans service). With expectedStatus set the
 // change only happens if the copy is currently in that status, otherwise 409, so two concurrent loans
-// of the last copy can't both succeed.
+// of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan).
 //
 // PATCH /copies/{copyId}
 func (c *Client) SetCopyStatus(ctx context.Context, request *CopyStatusChange, params SetCopyStatusParams) (*Copy, error) {
@@ -1060,6 +1195,39 @@ func (c *Client) sendSetCopyStatus(ctx context.Context, request *CopyStatusChang
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetCopyStatusOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -1085,7 +1253,7 @@ func (c *Client) sendSetCopyStatus(ctx context.Context, request *CopyStatusChang
 
 // UpdateCopy invokes updateCopy operation.
 //
-// Replace book, barcode and location of a copy; status is changed with PATCH.
+// Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN).
 //
 // PUT /copies/{copyId}
 func (c *Client) UpdateCopy(ctx context.Context, request *CopyInput, params UpdateCopyParams) (*Copy, error) {
@@ -1161,6 +1329,39 @@ func (c *Client) sendUpdateCopy(ctx context.Context, request *CopyInput, params 
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateCopyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -1186,7 +1387,7 @@ func (c *Client) sendUpdateCopy(ctx context.Context, request *CopyInput, params 
 
 // UpdateLocation invokes updateLocation operation.
 //
-// Replace a location.
+// Replace a location (LIBRARIAN).
 //
 // PUT /locations/{locationId}
 func (c *Client) UpdateLocation(ctx context.Context, request *LocationInput, params UpdateLocationParams) (*Location, error) {
@@ -1260,6 +1461,39 @@ func (c *Client) sendUpdateLocation(ctx context.Context, request *LocationInput,
 	}
 	if err := encodeUpdateLocationRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateLocationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"

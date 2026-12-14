@@ -15,7 +15,7 @@ var _ Handler = UnimplementedHandler{}
 
 // CreateCopy implements createCopy operation.
 //
-// Add a physical copy of a catalog book; the book is verified with Catalog.
+// Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN).
 //
 // POST /copies
 func (UnimplementedHandler) CreateCopy(ctx context.Context, req *CopyInput) (r *Copy, _ error) {
@@ -24,7 +24,7 @@ func (UnimplementedHandler) CreateCopy(ctx context.Context, req *CopyInput) (r *
 
 // CreateLocation implements createLocation operation.
 //
-// Add a location.
+// Add a location (LIBRARIAN).
 //
 // POST /locations
 func (UnimplementedHandler) CreateLocation(ctx context.Context, req *LocationInput) (r *Location, _ error) {
@@ -33,7 +33,7 @@ func (UnimplementedHandler) CreateLocation(ctx context.Context, req *LocationInp
 
 // DeleteCopy implements deleteCopy operation.
 //
-// Remove a copy; 409 while it is on loan.
+// Remove a copy; 409 while it is on loan (LIBRARIAN).
 //
 // DELETE /copies/{copyId}
 func (UnimplementedHandler) DeleteCopy(ctx context.Context, params DeleteCopyParams) error {
@@ -42,7 +42,7 @@ func (UnimplementedHandler) DeleteCopy(ctx context.Context, params DeleteCopyPar
 
 // DeleteLocation implements deleteLocation operation.
 //
-// Remove an empty location; 409 while copies are shelved there.
+// Remove an empty location; 409 while copies are shelved there (LIBRARIAN).
 //
 // DELETE /locations/{locationId}
 func (UnimplementedHandler) DeleteLocation(ctx context.Context, params DeleteLocationParams) error {
@@ -98,7 +98,7 @@ func (UnimplementedHandler) ListLocations(ctx context.Context) (r []Location, _ 
 //
 // Atomically change the status of a copy (used by the Loans service). With expectedStatus set the
 // change only happens if the copy is currently in that status, otherwise 409, so two concurrent loans
-// of the last copy can't both succeed.
+// of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan).
 //
 // PATCH /copies/{copyId}
 func (UnimplementedHandler) SetCopyStatus(ctx context.Context, req *CopyStatusChange, params SetCopyStatusParams) (r *Copy, _ error) {
@@ -107,7 +107,7 @@ func (UnimplementedHandler) SetCopyStatus(ctx context.Context, req *CopyStatusCh
 
 // UpdateCopy implements updateCopy operation.
 //
-// Replace book, barcode and location of a copy; status is changed with PATCH.
+// Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN).
 //
 // PUT /copies/{copyId}
 func (UnimplementedHandler) UpdateCopy(ctx context.Context, req *CopyInput, params UpdateCopyParams) (r *Copy, _ error) {
@@ -116,7 +116,7 @@ func (UnimplementedHandler) UpdateCopy(ctx context.Context, req *CopyInput, para
 
 // UpdateLocation implements updateLocation operation.
 //
-// Replace a location.
+// Replace a location (LIBRARIAN).
 //
 // PUT /locations/{locationId}
 func (UnimplementedHandler) UpdateLocation(ctx context.Context, req *LocationInput, params UpdateLocationParams) (r *Location, _ error) {

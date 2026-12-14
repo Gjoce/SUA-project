@@ -57,12 +57,52 @@ paths:
         default:
           $ref: "#/components/responses/Default"
 
+  /auth/login:
+    post:
+      tags:
+        - auth
+      operationId: login
+      summary: Exchange email and password for a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /auth/me:
+    get:
+      tags:
+        - auth
+      operationId: getMe
+      summary: The member the JWT belongs to
+      responses:
+        "200":
+          description: Current member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
+
   /members:
     get:
       tags:
         - members
       operationId: listMembers
-      summary: List members
+      summary: List members (LIBRARIAN)
       parameters:
         - name: query
           in: query
@@ -84,11 +124,13 @@ paths:
                   $ref: "#/components/schemas/Member"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     post:
       tags:
         - members
       operationId: createMember
-      summary: Add a member with any role
+      summary: Add a member with any role (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -104,11 +146,13 @@ paths:
                 $ref: "#/components/schemas/Member"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - members
       operationId: deleteMembers
-      summary: Remove every member with the given status, e.g. all suspended members
+      summary: Remove every member with the given status, e.g. all suspended members (LIBRARIAN)
       parameters:
         - name: status
           in: query
@@ -120,6 +164,8 @@ paths:
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /members/{memberId}:
     parameters:
@@ -128,7 +174,7 @@ paths:
       tags:
         - members
       operationId: getMember
-      summary: One member (also used internally by Loans)
+      summary: One member (also used internally by Loans) (the member themself or a LIBRARIAN)
       responses:
         "200":
           description: Member
@@ -138,11 +184,14 @@ paths:
                 $ref: "#/components/schemas/Member"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     put:
       tags:
         - members
       operationId: updateMember
-      summary: Replace name, email, role and status of a member
+      summary: Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and status only
+        a LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -158,16 +207,20 @@ paths:
                 $ref: "#/components/schemas/Member"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - members
       operationId: deleteMember
-      summary: Remove a member
+      summary: Remove a member (LIBRARIAN)
       responses:
         "204":
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /members/{memberId}/password:
     parameters:
@@ -176,7 +229,7 @@ paths:
       tags:
         - members
       operationId: changePassword
-      summary: Change a member's password; the current one has to match
+      summary: Change a member's password; the current one has to match (the member themself or a LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -188,8 +241,15 @@ paths:
           description: Password changed
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 
   parameters:
     MemberId:
@@ -236,3 +296,9 @@ components:
 
     Health:
       $ref: schemas/health.yaml#/Health
+
+    LoginRequest:
+      $ref: schemas/login_request.yaml#/LoginRequest
+
+    TokenResponse:
+      $ref: schemas/token_response.yaml#/TokenResponse

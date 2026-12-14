@@ -31,6 +31,71 @@ const (
     }
   ],
   "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Exchange email and password for a JWT",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Default"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The member the JWT belongs to",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Current member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Default"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
+      }
+    },
     "/auth/register": {
       "post": {
         "tags": [
@@ -94,7 +159,7 @@ const (
         "tags": [
           "members"
         ],
-        "summary": "List members",
+        "summary": "List members (LIBRARIAN)",
         "operationId": "listMembers",
         "parameters": [
           {
@@ -134,13 +199,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "post": {
         "tags": [
           "members"
         ],
-        "summary": "Add a member with any role",
+        "summary": "Add a member with any role (LIBRARIAN)",
         "operationId": "createMember",
         "requestBody": {
           "content": {
@@ -166,13 +238,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "members"
         ],
-        "summary": "Remove every member with the given status, e.g. all suspended members",
+        "summary": "Remove every member with the given status, e.g. all suspended members (LIBRARIAN)",
         "operationId": "deleteMembers",
         "parameters": [
           {
@@ -193,7 +272,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/members/{memberId}": {
@@ -201,7 +287,7 @@ const (
         "tags": [
           "members"
         ],
-        "summary": "One member (also used internally by Loans)",
+        "summary": "One member (also used internally by Loans) (the member themself or a LIBRARIAN)",
         "operationId": "getMember",
         "parameters": [
           {
@@ -222,13 +308,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
           "members"
         ],
-        "summary": "Replace name, email, role and status of a member",
+        "summary": "Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and status only a LIBRARIAN)",
         "operationId": "updateMember",
         "parameters": [
           {
@@ -259,13 +352,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "members"
         ],
-        "summary": "Remove a member",
+        "summary": "Remove a member (LIBRARIAN)",
         "operationId": "deleteMember",
         "parameters": [
           {
@@ -279,7 +379,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/members/{memberId}/password": {
@@ -287,7 +394,7 @@ const (
         "tags": [
           "members"
         ],
-        "summary": "Change a member's password; the current one has to match",
+        "summary": "Change a member's password; the current one has to match (the member themself or a LIBRARIAN)",
         "operationId": "changePassword",
         "parameters": [
           {
@@ -311,7 +418,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     }
   },
@@ -379,6 +493,23 @@ const (
         },
         "required": [
           "status"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "password"
         ]
       },
       "Member": {
@@ -453,6 +584,26 @@ const (
           "LIBRARIAN"
         ]
       },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "description": "Seconds until the token expires",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresIn"
+        ]
+      },
       "UpdateMemberRequest": {
         "type": "object",
         "properties": {
@@ -503,6 +654,16 @@ const (
           "minimum": 1
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "flows": {
+          
+        }
+      }
     }
   },
   "tags": [
@@ -530,6 +691,44 @@ servers:
     -   url: http://localhost:8081
         description: Direct
 paths:
+    /auth/login:
+        post:
+            tags:
+                - auth
+            summary: Exchange email and password for a JWT
+            operationId: login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: Token issued
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TokenResponse'
+                default:
+                    $ref: '#/components/responses/Default'
+    /auth/me:
+        get:
+            tags:
+                - auth
+            summary: The member the JWT belongs to
+            operationId: getMe
+            responses:
+                "200":
+                    description: Current member
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Member'
+                default:
+                    $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /auth/register:
         post:
             tags:
@@ -570,7 +769,7 @@ paths:
         get:
             tags:
                 - members
-            summary: List members
+            summary: List members (LIBRARIAN)
             operationId: listMembers
             parameters:
                 -   name: query
@@ -597,10 +796,12 @@ paths:
                                     $ref: '#/components/schemas/Member'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         post:
             tags:
                 - members
-            summary: Add a member with any role
+            summary: Add a member with any role (LIBRARIAN)
             operationId: createMember
             requestBody:
                 content:
@@ -617,10 +818,12 @@ paths:
                                 $ref: '#/components/schemas/Member'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - members
-            summary: Remove every member with the given status, e.g. all suspended members
+            summary: Remove every member with the given status, e.g. all suspended members (LIBRARIAN)
             operationId: deleteMembers
             parameters:
                 -   name: status
@@ -635,11 +838,13 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /members/{memberId}:
         get:
             tags:
                 - members
-            summary: One member (also used internally by Loans)
+            summary: One member (also used internally by Loans) (the member themself or a LIBRARIAN)
             operationId: getMember
             parameters:
                 -   $ref: '#/components/parameters/MemberId'
@@ -652,10 +857,12 @@ paths:
                                 $ref: '#/components/schemas/Member'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         put:
             tags:
                 - members
-            summary: Replace name, email, role and status of a member
+            summary: Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and status only a LIBRARIAN)
             operationId: updateMember
             parameters:
                 -   $ref: '#/components/parameters/MemberId'
@@ -674,10 +881,12 @@ paths:
                                 $ref: '#/components/schemas/Member'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - members
-            summary: Remove a member
+            summary: Remove a member (LIBRARIAN)
             operationId: deleteMember
             parameters:
                 -   $ref: '#/components/parameters/MemberId'
@@ -686,11 +895,13 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /members/{memberId}/password:
         put:
             tags:
                 - members
-            summary: Change a member's password; the current one has to match
+            summary: Change a member's password; the current one has to match (the member themself or a LIBRARIAN)
             operationId: changePassword
             parameters:
                 -   $ref: '#/components/parameters/MemberId'
@@ -705,6 +916,8 @@ paths:
                     description: Password changed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
 components:
     schemas:
         ChangePasswordRequest:
@@ -752,6 +965,18 @@ components:
                     type: string
             required:
                 - status
+        LoginRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                    format: email
+                password:
+                    type: string
+                    minLength: 1
+            required:
+                - email
+                - password
         Member:
             type: object
             properties:
@@ -805,6 +1030,20 @@ components:
             enum:
                 - "MEMBER"
                 - "LIBRARIAN"
+        TokenResponse:
+            type: object
+            properties:
+                accessToken:
+                    type: string
+                tokenType:
+                    type: string
+                expiresIn:
+                    description: Seconds until the token expires
+                    type: integer
+            required:
+                - accessToken
+                - tokenType
+                - expiresIn
         UpdateMemberRequest:
             type: object
             properties:
@@ -840,14 +1079,20 @@ components:
                 type: integer
                 format: int64
                 minimum: 1
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            flows: {}
 tags:
     -   name: auth
     -   name: members
     -   name: health
 `
 
-	specJSONETag = "\"b14d6f62c18f0a4d8787982d676e64f5\""
-	specYAMLETag = "\"ef953f04ca1b2c0e8ececa663d6d1537\""
+	specJSONETag = "\"1b18a5bda64603889c2566f8cbb0a82b\""
+	specYAMLETag = "\"1c0511c1754758ac232548b1ff199c82\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

@@ -111,7 +111,7 @@ const (
         "tags": [
           "copies"
         ],
-        "summary": "Add a physical copy of a catalog book; the book is verified with Catalog",
+        "summary": "Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN)",
         "operationId": "createCopy",
         "requestBody": {
           "content": {
@@ -137,7 +137,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/copies/{copyId}": {
@@ -172,7 +179,7 @@ const (
         "tags": [
           "copies"
         ],
-        "summary": "Replace book, barcode and location of a copy; status is changed with PATCH",
+        "summary": "Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN)",
         "operationId": "updateCopy",
         "parameters": [
           {
@@ -203,13 +210,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "copies"
         ],
-        "summary": "Remove a copy; 409 while it is on loan",
+        "summary": "Remove a copy; 409 while it is on loan (LIBRARIAN)",
         "operationId": "deleteCopy",
         "parameters": [
           {
@@ -223,13 +237,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "patch": {
         "tags": [
           "copies"
         ],
-        "summary": "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed.\n",
+        "summary": "Atomically change the status of a copy (used by the Loans service).\nWith expectedStatus set the change only happens if the copy is currently in that status,\notherwise 409, so two concurrent loans of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan)",
         "operationId": "setCopyStatus",
         "parameters": [
           {
@@ -260,7 +281,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/health": {
@@ -317,7 +345,7 @@ const (
         "tags": [
           "locations"
         ],
-        "summary": "Add a location",
+        "summary": "Add a location (LIBRARIAN)",
         "operationId": "createLocation",
         "requestBody": {
           "content": {
@@ -343,7 +371,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/locations/{locationId}": {
@@ -351,7 +386,7 @@ const (
         "tags": [
           "locations"
         ],
-        "summary": "Replace a location",
+        "summary": "Replace a location (LIBRARIAN)",
         "operationId": "updateLocation",
         "parameters": [
           {
@@ -382,13 +417,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "locations"
         ],
-        "summary": "Remove an empty location; 409 while copies are shelved there",
+        "summary": "Remove an empty location; 409 while copies are shelved there (LIBRARIAN)",
         "operationId": "deleteLocation",
         "parameters": [
           {
@@ -402,7 +444,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     }
   },
@@ -618,6 +667,16 @@ const (
           "minimum": 1
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "flows": {
+          
+        }
+      }
     }
   },
   "tags": [
@@ -697,7 +756,7 @@ paths:
         post:
             tags:
                 - copies
-            summary: Add a physical copy of a catalog book; the book is verified with Catalog
+            summary: Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN)
             operationId: createCopy
             requestBody:
                 content:
@@ -714,6 +773,8 @@ paths:
                                 $ref: '#/components/schemas/Copy'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /copies/{copyId}:
         get:
             tags:
@@ -734,7 +795,7 @@ paths:
         put:
             tags:
                 - copies
-            summary: Replace book, barcode and location of a copy; status is changed with PATCH
+            summary: Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN)
             operationId: updateCopy
             parameters:
                 -   $ref: '#/components/parameters/CopyId'
@@ -753,10 +814,12 @@ paths:
                                 $ref: '#/components/schemas/Copy'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - copies
-            summary: Remove a copy; 409 while it is on loan
+            summary: Remove a copy; 409 while it is on loan (LIBRARIAN)
             operationId: deleteCopy
             parameters:
                 -   $ref: '#/components/parameters/CopyId'
@@ -765,13 +828,15 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         patch:
             tags:
                 - copies
-            summary: |
+            summary: |-
                 Atomically change the status of a copy (used by the Loans service).
                 With expectedStatus set the change only happens if the copy is currently in that status,
-                otherwise 409, so two concurrent loans of the last copy can't both succeed.
+                otherwise 409, so two concurrent loans of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan)
             operationId: setCopyStatus
             parameters:
                 -   $ref: '#/components/parameters/CopyId'
@@ -790,6 +855,8 @@ paths:
                                 $ref: '#/components/schemas/Copy'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /health:
         get:
             tags:
@@ -825,7 +892,7 @@ paths:
         post:
             tags:
                 - locations
-            summary: Add a location
+            summary: Add a location (LIBRARIAN)
             operationId: createLocation
             requestBody:
                 content:
@@ -842,11 +909,13 @@ paths:
                                 $ref: '#/components/schemas/Location'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /locations/{locationId}:
         put:
             tags:
                 - locations
-            summary: Replace a location
+            summary: Replace a location (LIBRARIAN)
             operationId: updateLocation
             parameters:
                 -   $ref: '#/components/parameters/LocationId'
@@ -865,10 +934,12 @@ paths:
                                 $ref: '#/components/schemas/Location'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - locations
-            summary: Remove an empty location; 409 while copies are shelved there
+            summary: Remove an empty location; 409 while copies are shelved there (LIBRARIAN)
             operationId: deleteLocation
             parameters:
                 -   $ref: '#/components/parameters/LocationId'
@@ -877,6 +948,8 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
 components:
     schemas:
         Availability:
@@ -1029,14 +1102,20 @@ components:
                 type: integer
                 format: int64
                 minimum: 1
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            flows: {}
 tags:
     -   name: copies
     -   name: locations
     -   name: health
 `
 
-	specJSONETag = "\"5addf68446eba64ad041584cda472fb9\""
-	specYAMLETag = "\"42a5e54c1ac807459cc1b41739d00e59\""
+	specJSONETag = "\"b6baba80e1b677eaad224769c525bec1\""
+	specYAMLETag = "\"7126f0953a9e9c4fd523b0752785d830\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

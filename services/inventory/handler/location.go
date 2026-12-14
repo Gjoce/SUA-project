@@ -21,6 +21,10 @@ func (h *Handler) ListLocations(ctx context.Context) ([]api.Location, error) {
 }
 
 func (h *Handler) CreateLocation(ctx context.Context, req *api.LocationInput) (*api.Location, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	l, err := h.inventory.CreateLocation(req.Name, req.Description.Or(""))
 	if err != nil {
 		return nil, err
@@ -30,6 +34,10 @@ func (h *Handler) CreateLocation(ctx context.Context, req *api.LocationInput) (*
 }
 
 func (h *Handler) UpdateLocation(ctx context.Context, req *api.LocationInput, params api.UpdateLocationParams) (*api.Location, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	l, err := h.inventory.UpdateLocation(params.LocationId, req.Name, req.Description.Or(""))
 	if err != nil {
 		return nil, err
@@ -39,6 +47,10 @@ func (h *Handler) UpdateLocation(ctx context.Context, req *api.LocationInput, pa
 }
 
 func (h *Handler) DeleteLocation(ctx context.Context, params api.DeleteLocationParams) error {
+	if err := requireLibrarian(ctx); err != nil {
+		return err
+	}
+
 	return h.inventory.DeleteLocation(params.LocationId)
 }
 

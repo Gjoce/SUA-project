@@ -15,7 +15,7 @@ var _ Handler = UnimplementedHandler{}
 
 // CreateBook implements createBook operation.
 //
-// Add a book.
+// Add a book (LIBRARIAN).
 //
 // POST /books
 func (UnimplementedHandler) CreateBook(ctx context.Context, req *BookInput) (r *Book, _ error) {
@@ -24,7 +24,7 @@ func (UnimplementedHandler) CreateBook(ctx context.Context, req *BookInput) (r *
 
 // CreateGenre implements createGenre operation.
 //
-// Add a genre.
+// Add a genre (LIBRARIAN).
 //
 // POST /genres
 func (UnimplementedHandler) CreateGenre(ctx context.Context, req *GenreInput) (r *Genre, _ error) {
@@ -33,7 +33,7 @@ func (UnimplementedHandler) CreateGenre(ctx context.Context, req *GenreInput) (r
 
 // DeleteBook implements deleteBook operation.
 //
-// Remove a book.
+// Remove a book (LIBRARIAN).
 //
 // DELETE /books/{bookId}
 func (UnimplementedHandler) DeleteBook(ctx context.Context, params DeleteBookParams) error {
@@ -42,7 +42,7 @@ func (UnimplementedHandler) DeleteBook(ctx context.Context, params DeleteBookPar
 
 // DeleteGenre implements deleteGenre operation.
 //
-// Remove an unused genre; 409 while books still use it.
+// Remove an unused genre; 409 while books still use it (LIBRARIAN).
 //
 // DELETE /genres/{genreId}
 func (UnimplementedHandler) DeleteGenre(ctx context.Context, params DeleteGenreParams) error {
@@ -87,7 +87,7 @@ func (UnimplementedHandler) ListGenres(ctx context.Context) (r []Genre, _ error)
 
 // UpdateBook implements updateBook operation.
 //
-// Replace a book.
+// Replace a book (LIBRARIAN).
 //
 // PUT /books/{bookId}
 func (UnimplementedHandler) UpdateBook(ctx context.Context, req *BookInput, params UpdateBookParams) (r *Book, _ error) {
@@ -96,7 +96,7 @@ func (UnimplementedHandler) UpdateBook(ctx context.Context, req *BookInput, para
 
 // UpdateGenre implements updateGenre operation.
 //
-// Rename a genre.
+// Rename a genre (LIBRARIAN).
 //
 // PUT /genres/{genreId}
 func (UnimplementedHandler) UpdateGenre(ctx context.Context, req *GenreInput, params UpdateGenreParams) (r *Genre, _ error) {
