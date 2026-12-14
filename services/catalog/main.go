@@ -26,6 +26,7 @@ import (
 
 func main() {
 	cfg := config.Load()
+	log.Init("catalog", cfg.RabbitURL)
 	db := initializeDatabase(cfg)
 	server := startServer(cfg, db)
 	run(server)
@@ -66,14 +67,14 @@ func startServer(cfg config.Config, db *gorm.DB) *http.Server {
 
 	h := handler.NewHandler(catalogService, []byte(cfg.JWTSecret))
 
-	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"))
 	if err != nil {
 		log.Fatal("create ogen server", err)
 	}
 
 	return &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           apiServer,
+		Handler:           log.Middleware(apiServer),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 }

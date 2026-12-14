@@ -1,0 +1,10 @@
+ImportResult:
+  type: object
+
+  required:
+    - imported
+
+  properties:
+    imported:
+      type: integer
+      description: Number of logs moved from the queue into the database

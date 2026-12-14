@@ -1,0 +1,126 @@
+openapi: 3.0.3
+
+info:
+  title: Logs service
+  version: 1.0.0
+  description: |
+    Collects the logs that the services publish to RabbitMQ (exchange library.logs, queue logs)
+    and keeps them in its own database. All operations except /health need a LIBRARIAN JWT.
+
+servers:
+  - url: http://localhost:8087
+    description: Direct
+
+tags:
+  - name: logs
+  - name: health
+
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      operationId: health
+      summary: Liveness check, used by the Docker healthcheck
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Default"
+
+  /logs:
+    post:
+      tags:
+        - logs
+      operationId: importLogs
+      summary: Move every log waiting in the RabbitMQ queue into the database (LIBRARIAN)
+      responses:
+        "200":
+          description: Logs imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+        default:
+          $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - logs
+      operationId: deleteLogs
+      summary: Delete every stored log (LIBRARIAN)
+      responses:
+        "204":
+          description: Deleted
+        default:
+          $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
+
+  /logs/{dateFrom}/{dateTo}:
+    get:
+      tags:
+        - logs
+      operationId: listLogs
+      summary: Stored logs written between two dates, both days included (LIBRARIAN)
+      parameters:
+        - name: dateFrom
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-12-14"
+        - name: dateTo
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-12-15"
+      responses:
+        "200":
+          description: Logs, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+        default:
+          $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Default:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      $ref: "schemas/error.yaml#/Error"
+
+    Health:
+      $ref: "schemas/health.yaml#/Health"
+
+    LogEntry:
+      $ref: "schemas/log_entry.yaml#/LogEntry"
+
+    ImportResult:
+      $ref: "schemas/import_result.yaml#/ImportResult"

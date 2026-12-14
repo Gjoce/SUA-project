@@ -21,6 +21,11 @@ description = "Generate the Inventory ogen server from its OpenAPI spec"
 dir = "services/inventory"
 run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
 
+[tasks."generate:logs"]
+description = "Generate the Logs ogen server from its OpenAPI spec"
+dir = "services/logs"
+run = "ogen --config .ogen.yml --target ogen --package ogen --clean openapi.yaml"
+
 [tasks.generate]
 description = "Generate all Go services"
 depends = ["generate:*"]
@@ -62,6 +67,15 @@ description = "Run the Inventory service locally on :8083"
 dir = "services/inventory"
 run = "go run ."
 
+[tasks."dev:logs"]
+description = "Run the Logs service locally on :8087"
+dir = "services/logs"
+run = "go run ."
+
+[tasks.rabbitmq]
+description = "Start only RabbitMQ in Docker for local development (UI on :15672, library/library)"
+run = "docker compose up --detach --wait rabbitmq"
+
 [tasks."dev:loans"]
 description = "Run the loans service locally on :8084"
 dir = "services/loans"
@@ -86,6 +100,7 @@ run = [
   "cd services/members && go vet ./...",
   "cd services/catalog && go vet ./...",
   "cd services/inventory && go vet ./...",
+  "cd services/logs && go vet ./...",
   "cd services/loans && go vet ./...",
   "cd services/reservations && go vet ./...",
   "cd services/reviews && go vet ./...",
@@ -102,7 +117,7 @@ run = "docker compose down"
 
 [tasks.test]
 description = "Run Hurl integration tests against the running services"
-run = "hurl --test --variables-file tests/vars.env tests/members.hurl tests/catalog.hurl tests/inventory.hurl tests/loans.hurl tests/reservations.hurl tests/reviews.hurl"
+run = "hurl --test --variables-file tests/vars.env tests/members.hurl tests/catalog.hurl tests/inventory.hurl tests/loans.hurl tests/reservations.hurl tests/reviews.hurl tests/logs.hurl"
 
 [tasks."test-loan-service"]
 description = "Test loan concurrency and compensation for failed database writes"

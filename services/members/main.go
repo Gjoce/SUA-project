@@ -26,6 +26,7 @@ import (
 
 func main() {
 	cfg := config.Load()
+	log.Init("members", cfg.RabbitURL)
 	db := initializeDatabase(cfg)
 	server := initializeHTTPServer(cfg, db)
 	run(server)
@@ -61,12 +62,12 @@ func initializeHTTPServer(cfg config.Config, db *gorm.DB) *http.Server {
 
 	h := handler.NewHandler(memberService, []byte(cfg.JWTSecret))
 
-	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"), api.WithMiddleware(log.Middleware))
+	apiServer, err := api.NewServer(h, h, api.WithDocs("/docs"))
 	if err != nil {
 		log.Fatal("create ogen server", err)
 	}
 
-	return &http.Server{Addr: ":" + cfg.Port, Handler: apiServer, ReadHeaderTimeout: 5 * time.Second}
+	return &http.Server{Addr: ":" + cfg.Port, Handler: log.Middleware(apiServer), ReadHeaderTimeout: 5 * time.Second}
 }
 
 func seedLibrarian(cfg config.Config, memberService *service.MemberService) {

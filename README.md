@@ -25,6 +25,7 @@ Vseh šest mikrostoritev deluje v lokalnem Docker Compose okolju.
 | loans        | Matej  | ogen          | 8084  | Members, Inventory |
 | reservations | Matej  | ogen          | 8085  | Catalog, Inventory |
 | reviews      | Matej  | ogen          | 8086  | Loans              |
+| logs         | Georgi | ogen          | 8087  | RabbitMQ           |
 
 Vsaka storitev ima svojo SQLite bazo (GORM) in svoj Docker volumen. Trenutna izvedba uporablja ogen za vseh šest storitev.
 Uskladitev zahteve glede ogrodij je odprta v [#1](https://github.com/Gjoce/SUA-project/issues/1).
@@ -55,11 +56,34 @@ mise run down         # ustavi storitve, ohrani podatke v volumnih
 Za razvoj frontenda z osveževanjem ob spremembah pusti Compose zagnan in v mapi `frontend/` zaženi `npm ci` ter
 `npm run dev`. Vite na [http://localhost:5173](http://localhost:5173) usmerja `/api` v Caddy.
 
-Brez Dockerja `mise run dev` zažene vseh šest storitev hkrati. Za posamezno storitev uporabi npr. `mise run dev:loans`. Baze SQLite
-so v mapi `build/` (v `.gitignore`).
+Brez Dockerja `mise run dev` zažene vse storitve hkrati. Za posamezno storitev uporabi npr. `mise run dev:loans`. Baze SQLite
+so v mapi `build/` (v `.gitignore`). Za loge v RabbitMQ pri tem najprej zaženi samo posrednika: `mise run rabbitmq`.
 
 Ostala opravila: `mise run generate` (ponovno generiranje kode ogen po spremembi `openapi.yaml`), `mise run vet`,
 `mise run down`, `mise run logs`.
+
+## Beleženje (RabbitMQ)
+
+RabbitMQ teče v Compose (`rabbitmq`, upravljanje na [http://localhost:15672](http://localhost:15672), `library` / `library`).
+Storitve objavljajo loge na exchange `library.logs` (tip `direct`, ključ `log`), ki je vezan na trajno vrsto `logs`.
+Exchange, vrsto in vezavo ob povezavi deklarira vsaka storitev sama.
+
+- **Correlation ID** pride v glavi `X-Correlation-ID` ali pa ga storitev ustvari (UUID). Vrne ga v odgovoru in ga
+  posreduje naprej pri klicih drugih storitev (Inventory → Catalog), zato imajo vsi logi ene zahteve isti ID.
+- **Oblika** na stdout: `<čas> <nivo> <URL> Correlation: <id> [<storitev>] - <sporočilo>`, npr.
+  `2026-12-14 20:11:27,536 INFO http://localhost:8083/copies Correlation: b468ecf7-… [inventory] - POST /copies 201 (10.03ms)`.
+  V RabbitMQ gre isti zapis kot JSON (`timestamp`, `level`, `url`, `correlationId`, `service`, `message`).
+- **Kaj se beleži**: vsaka zahteva (metoda, pot, status, trajanje; `WARN` za 4xx, `ERROR` za 5xx), vsaka napaka z
+  vzrokom in zagon storitve. `GET /health` se ne beleži.
+- Objava je v ozadju. Če RabbitMQ ni dosegljiv, storitev deluje naprej, logi so le na stdout, povezava pa se obnovi sama.
+
+Storitev **logs** (vrata 8087, samo `LIBRARIAN` JWT):
+
+| Klic | Opis |
+|---|---|
+| `POST /logs` | prenese vse loge iz vrste `logs` v svojo bazo in vrne `{"imported": n}` |
+| `GET /logs/{datumOd}/{datumDo}` | logi med datumoma (`2026-12-14`, oba dneva vključena), od najstarejšega |
+| `DELETE /logs` | izbriše vse shranjene loge |
 
 ## Prijava v frontendu
 

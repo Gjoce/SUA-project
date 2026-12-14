@@ -51,7 +51,7 @@ func (h *Handler) CreateCopy(ctx context.Context, req *api.CopyInput) (*api.Copy
 		return nil, err
 	}
 
-	c, err := h.inventory.CreateCopy(copyInput(req))
+	c, err := h.inventory.CreateCopy(ctx, copyInput(req))
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handler) UpdateCopy(ctx context.Context, req *api.CopyInput, params api
 		return nil, err
 	}
 
-	c, err := h.inventory.UpdateCopy(params.CopyId, copyInput(req))
+	c, err := h.inventory.UpdateCopy(ctx, params.CopyId, copyInput(req))
 	if err != nil {
 		return nil, err
 	}
