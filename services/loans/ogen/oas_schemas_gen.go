@@ -13,6 +13,31 @@ func (s *DefaultStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+type BearerAuth struct {
+	Token string
+	Roles []string
+}
+
+// GetToken returns the value of Token.
+func (s *BearerAuth) GetToken() string {
+	return s.Token
+}
+
+// GetRoles returns the value of Roles.
+func (s *BearerAuth) GetRoles() []string {
+	return s.Roles
+}
+
+// SetToken sets the value of Token.
+func (s *BearerAuth) SetToken(val string) {
+	s.Token = val
+}
+
+// SetRoles sets the value of Roles.
+func (s *BearerAuth) SetRoles(val []string) {
+	s.Roles = val
+}
+
 // ClearLoanNoteNoContent is response for ClearLoanNote operation.
 type ClearLoanNoteNoContent struct{}
 
@@ -62,12 +87,23 @@ func (s *Eligibility) SetEligible(val bool) {
 
 // Ref: #/Error
 type Error struct {
+	Code    OptString `json:"code"`
 	Message OptString `json:"message"`
+}
+
+// GetCode returns the value of Code.
+func (s *Error) GetCode() OptString {
+	return s.Code
 }
 
 // GetMessage returns the value of Message.
 func (s *Error) GetMessage() OptString {
 	return s.Message
+}
+
+// SetCode sets the value of Code.
+func (s *Error) SetCode(val OptString) {
+	s.Code = val
 }
 
 // SetMessage sets the value of Message.
@@ -467,29 +503,4 @@ func (o OptString) Or(d string) string {
 		return v
 	}
 	return d
-}
-
-type ServiceToken struct {
-	APIKey string
-	Roles  []string
-}
-
-// GetAPIKey returns the value of APIKey.
-func (s *ServiceToken) GetAPIKey() string {
-	return s.APIKey
-}
-
-// GetRoles returns the value of Roles.
-func (s *ServiceToken) GetRoles() []string {
-	return s.Roles
-}
-
-// SetAPIKey sets the value of APIKey.
-func (s *ServiceToken) SetAPIKey(val string) {
-	s.APIKey = val
-}
-
-// SetRoles sets the value of Roles.
-func (s *ServiceToken) SetRoles(val []string) {
-	s.Roles = val
 }

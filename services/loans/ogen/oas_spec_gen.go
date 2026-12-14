@@ -100,7 +100,7 @@ const (
         },
         "security": [
           {
-            "ServiceToken": [
+            "bearerAuth": [
               
             ]
           }
@@ -168,7 +168,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -200,7 +207,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/loans/{loanId}": {
@@ -238,7 +252,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -284,7 +305,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -313,7 +341,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -349,7 +384,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/loans/{loanId}/note": {
@@ -397,7 +439,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -426,7 +475,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/loans/{loanId}/return": {
@@ -464,7 +520,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     }
   },
@@ -484,6 +547,9 @@ const (
       "Error": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string"
+          },
           "message": {
             "type": "string"
           }
@@ -617,10 +683,10 @@ const (
       }
     },
     "securitySchemes": {
-      "ServiceToken": {
-        "type": "apiKey",
-        "name": "X-Service-Token",
-        "in": "header",
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
         "flows": {
           
         }
@@ -686,7 +752,7 @@ paths:
                 default:
                     $ref: '#/components/responses/Default'
             security:
-                -   ServiceToken: []
+                -   bearerAuth: []
     /loans:
         get:
             tags:
@@ -730,6 +796,8 @@ paths:
                                     $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         post:
             tags:
                 - loans
@@ -750,6 +818,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /loans/{loanId}:
         get:
             tags:
@@ -775,6 +845,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         put:
             tags:
                 - loans
@@ -805,6 +877,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - loans
@@ -825,6 +899,8 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         patch:
             tags:
                 - loans
@@ -849,6 +925,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /loans/{loanId}/note:
         put:
             tags:
@@ -880,6 +958,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - loans
@@ -900,6 +980,8 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /loans/{loanId}/return:
         post:
             tags:
@@ -925,6 +1007,8 @@ paths:
                                 $ref: '#/components/schemas/Loan'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
 components:
     schemas:
         Eligibility:
@@ -937,6 +1021,8 @@ components:
         Error:
             type: object
             properties:
+                code:
+                    type: string
                 message:
                     type: string
         Health:
@@ -1031,15 +1117,15 @@ components:
                     schema:
                         $ref: '#/components/schemas/Error'
     securitySchemes:
-        ServiceToken:
-            type: apiKey
-            name: X-Service-Token
-            in: header
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
             flows: {}
 `
 
-	specJSONETag = "\"e53091e3ab68adbca1fa728581cb2c14\""
-	specYAMLETag = "\"2dfd2d298529f6d507a9a520613b39e7\""
+	specJSONETag = "\"b3177c80a81255daa5da8b938caf2f85\""
+	specYAMLETag = "\"f052a8a53a8d99764173d76abb1020d9\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

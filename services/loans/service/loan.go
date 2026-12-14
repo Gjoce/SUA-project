@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"library/loans/auth"
 	"library/loans/log"
 	"library/loans/model"
 	"library/loans/repository"
@@ -33,14 +34,28 @@ func NewLoanService(repo *repository.LoanRepository, library Library) *LoanServi
 }
 
 func (s *LoanService) List(ctx context.Context, memberID, bookID int64, status string) ([]model.Loan, error) {
+	memberID, err := auth.MemberFilter(ctx, memberID)
+	if err != nil {
+		return nil, err
+	}
 	return s.repo.List(ctx, memberID, bookID, status)
 }
 
 func (s *LoanService) Get(ctx context.Context, id int64) (*model.Loan, error) {
-	return s.repo.Get(ctx, id)
+	loan, err := s.repo.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := auth.RequireMember(ctx, loan.MemberID); err != nil {
+		return nil, err
+	}
+	return loan, nil
 }
 
 func (s *LoanService) Create(ctx context.Context, memberID, bookID, copyID int64) (*model.Loan, error) {
+	if err := auth.RequireMember(ctx, memberID); err != nil {
+		return nil, err
+	}
 	active, err := s.library.MemberActive(ctx, memberID)
 	if err != nil {
 		return nil, err
@@ -95,12 +110,12 @@ func (s *LoanService) Return(ctx context.Context, id int64) (*model.Loan, error)
 }
 
 func (s *LoanService) SetDueDate(ctx context.Context, id int64, dueAt time.Time) (*model.Loan, error) {
-	if !dueAt.After(time.Now()) {
-		return nil, fmt.Errorf("%w: due date must be in the future", ErrInvalid)
-	}
 	loan, err := s.Get(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+	if !dueAt.After(time.Now()) {
+		return nil, fmt.Errorf("%w: due date must be in the future", ErrInvalid)
 	}
 	if loan.Status != model.Active {
 		return nil, fmt.Errorf("%w: only an active loan has a due date", ErrConflict)
@@ -150,7 +165,7 @@ func (s *LoanService) compensate(ctx context.Context, copyID int64, from, to str
 	recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	if err := s.library.ChangeCopyStatus(recovery, copyID, from, to); err != nil {
-		log.Logger.Error("inventory compensation failed", "copyID", copyID, "error", err, "original", original)
+		log.Logger.ErrorContext(recovery, "inventory compensation failed", "copyID", copyID, "error", err, "original", original)
 		return ErrUnavailable
 	}
 	return original

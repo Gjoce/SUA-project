@@ -14,7 +14,7 @@ export default function App() {
   const [page, setPage] = useState(getPage);
   const [toast, setToast] = useState(null);
   const notify = useCallback((message, type = 'error') => setToast({ message, type }), []);
-  const { profile, loading, request, signIn, signOut, report } = useSession(notify);
+  const { profile, request, signIn, signOut, report } = useSession(notify);
 
   useEffect(() => {
     function navigate() {
@@ -36,9 +36,7 @@ export default function App() {
   const props = { profile, request, report, notify };
   let content;
 
-  if (loading) {
-    content = <p role="status">Nalaganje …</p>;
-  } else if (bookId) {
+  if (bookId) {
     content = <Book key={bookId} id={bookId} {...props} />;
   } else if (profile && page === 'account') {
     content = <Account {...props} />;
@@ -55,20 +53,18 @@ export default function App() {
       <header className="site-header">
         <div className="shell header-inner">
           <a className="site-title" href="#catalog">Univerzitetna knjižnica</a>
-          {!loading && (
-            <nav aria-label="Glavni meni">
-              <a href="#catalog" aria-current={page === 'catalog' ? 'page' : undefined}>Katalog</a>
-              {profile ? (
-                <>
-                  <a href="#account" aria-current={page === 'account' ? 'page' : undefined}>Moj račun</a>
-                  {librarian && <a href="#manage" aria-current={page === 'manage' ? 'page' : undefined}>Upravljanje</a>}
-                  <button className="secondary" onClick={() => signOut().catch(report)}>Odjava</button>
-                </>
-              ) : (
-                <a className="button" href="#login">Prijava</a>
-              )}
-            </nav>
-          )}
+          <nav aria-label="Glavni meni">
+            <a href="#catalog" aria-current={page === 'catalog' ? 'page' : undefined}>Katalog</a>
+            {profile ? (
+              <>
+                <a href="#account" aria-current={page === 'account' ? 'page' : undefined}>Moj račun</a>
+                {librarian && <a href="#manage" aria-current={page === 'manage' ? 'page' : undefined}>Upravljanje</a>}
+                <button className="secondary" onClick={signOut}>Odjava</button>
+              </>
+            ) : (
+              <a className="button" href="#login">Prijava</a>
+            )}
+          </nav>
         </div>
       </header>
 

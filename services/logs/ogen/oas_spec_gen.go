@@ -109,7 +109,7 @@ const (
         "tags": [
           "logs"
         ],
-        "summary": "Stored logs written between two dates, both days included (LIBRARIAN)",
+        "summary": "Stored logs imported between two dates, both days included (LIBRARIAN)",
         "operationId": "listLogs",
         "parameters": [
           {
@@ -332,7 +332,7 @@ paths:
         get:
             tags:
                 - logs
-            summary: Stored logs written between two dates, both days included (LIBRARIAN)
+            summary: Stored logs imported between two dates, both days included (LIBRARIAN)
             operationId: listLogs
             parameters:
                 -   name: dateFrom
@@ -437,8 +437,8 @@ tags:
     -   name: health
 `
 
-	specJSONETag = "\"19a470f73e12cfb3661d85a94d665e04\""
-	specYAMLETag = "\"f72b1645606c1cef5641fb04f25acd8c\""
+	specJSONETag = "\"acedf85dfac7cc094656136819d63ea4\""
+	specYAMLETag = "\"46840d5a1591743aa30296da11674cbe\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

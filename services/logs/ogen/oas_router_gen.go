@@ -388,7 +388,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = ListLogsOperation
-								r.summary = "Stored logs written between two dates, both days included (LIBRARIAN)"
+								r.summary = "Stored logs imported between two dates, both days included (LIBRARIAN)"
 								r.operationID = "listLogs"
 								r.operationGroup = ""
 								r.pathPattern = "/logs/{dateFrom}/{dateTo}"

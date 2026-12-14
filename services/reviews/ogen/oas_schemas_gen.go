@@ -11,6 +11,31 @@ func (s *DefaultStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+type BearerAuth struct {
+	Token string
+	Roles []string
+}
+
+// GetToken returns the value of Token.
+func (s *BearerAuth) GetToken() string {
+	return s.Token
+}
+
+// GetRoles returns the value of Roles.
+func (s *BearerAuth) GetRoles() []string {
+	return s.Roles
+}
+
+// SetToken sets the value of Token.
+func (s *BearerAuth) SetToken(val string) {
+	s.Token = val
+}
+
+// SetRoles sets the value of Roles.
+func (s *BearerAuth) SetRoles(val []string) {
+	s.Roles = val
+}
+
 // DefaultStatusCode wraps Error with StatusCode.
 type DefaultStatusCode struct {
 	StatusCode int
@@ -45,12 +70,23 @@ type DeleteReviewNoContent struct{}
 
 // Ref: #/Error
 type Error struct {
+	Code    OptString `json:"code"`
 	Message OptString `json:"message"`
+}
+
+// GetCode returns the value of Code.
+func (s *Error) GetCode() OptString {
+	return s.Code
 }
 
 // GetMessage returns the value of Message.
 func (s *Error) GetMessage() OptString {
 	return s.Message
+}
+
+// SetCode sets the value of Code.
+func (s *Error) SetCode(val OptString) {
+	s.Code = val
 }
 
 // SetMessage sets the value of Message.

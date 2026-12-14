@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"library/reservations/auth"
 	"library/reservations/client"
 	"library/reservations/model"
 	"library/reservations/repository"
@@ -19,6 +20,9 @@ func NewReservationService(repo *repository.ReservationRepository, library *clie
 }
 
 func (s *ReservationService) Create(ctx context.Context, memberID, bookID int64) (*model.Reservation, error) {
+	if err := auth.RequireMember(ctx, memberID); err != nil {
+		return nil, err
+	}
 	copies, err := s.library.AvailableCopies(ctx, bookID)
 	if err != nil {
 		return nil, err
@@ -31,11 +35,22 @@ func (s *ReservationService) Create(ctx context.Context, memberID, bookID int64)
 }
 
 func (s *ReservationService) List(ctx context.Context, memberID int64) ([]model.Reservation, error) {
+	memberID, err := auth.MemberFilter(ctx, memberID)
+	if err != nil {
+		return nil, err
+	}
 	return s.repo.List(ctx, memberID)
 }
 
 func (s *ReservationService) Get(ctx context.Context, id int64) (*model.Reservation, error) {
-	return s.repo.Get(ctx, id)
+	reservation, err := s.repo.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := auth.RequireMember(ctx, reservation.MemberID); err != nil {
+		return nil, err
+	}
+	return reservation, nil
 }
 
 func (s *ReservationService) Cancel(ctx context.Context, id int64) (*model.Reservation, error) {

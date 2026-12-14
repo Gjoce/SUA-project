@@ -1,12 +1,6 @@
 services:
   gateway:
-    build:
-      context: ./frontend
-      args:
-        VITE_AUTH_MODE: ${VITE_AUTH_MODE:-jwt}
-        VITE_AUTH0_DOMAIN: ${VITE_AUTH0_DOMAIN:-}
-        VITE_AUTH0_CLIENT_ID: ${VITE_AUTH0_CLIENT_ID:-}
-        VITE_AUTH0_AUDIENCE: ${VITE_AUTH0_AUDIENCE:-}
+    build: ./frontend
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -92,14 +86,17 @@ services:
   loans:
     build: ./services/loans
     environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       MEMBERS_URL: http://members:8080
       INVENTORY_URL: http://inventory:8080
-      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-demo-service-token}
+      RABBITMQ_URL: amqp://library:library@rabbitmq:5672/
     volumes:
       - loans-data:/data
     ports:
       - "127.0.0.1:8084:8080"
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       members:
         condition: service_healthy
       inventory:
@@ -109,13 +106,17 @@ services:
   reservations:
     build: ./services/reservations
     environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       CATALOG_URL: http://catalog:8080
       INVENTORY_URL: http://inventory:8080
+      RABBITMQ_URL: amqp://library:library@rabbitmq:5672/
     volumes:
       - reservations-data:/data
     ports:
       - "127.0.0.1:8085:8080"
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       catalog:
         condition: service_healthy
       inventory:
@@ -125,13 +126,16 @@ services:
   reviews:
     build: ./services/reviews
     environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       LOANS_URL: http://loans:8080
-      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-demo-service-token}
+      RABBITMQ_URL: amqp://library:library@rabbitmq:5672/
     volumes:
       - reviews-data:/data
     ports:
       - "127.0.0.1:8086:8080"
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       loans:
         condition: service_healthy
     restart: unless-stopped

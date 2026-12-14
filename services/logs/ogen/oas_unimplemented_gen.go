@@ -42,7 +42,7 @@ func (UnimplementedHandler) ImportLogs(ctx context.Context) (r *ImportResult, _ 
 
 // ListLogs implements listLogs operation.
 //
-// Stored logs written between two dates, both days included (LIBRARIAN).
+// Stored logs imported between two dates, both days included (LIBRARIAN).
 //
 // GET /logs/{dateFrom}/{dateTo}
 func (UnimplementedHandler) ListLogs(ctx context.Context, params ListLogsParams) (r []LogEntry, _ error) {

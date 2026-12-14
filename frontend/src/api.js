@@ -45,38 +45,27 @@ export function createApi(auth, onSessionError) {
 
   async function request(path, options) {
     const activeSession = session;
+    let token;
+
     function checkSession() {
       options?.signal?.throwIfAborted();
       if (activeSession !== session) throw new DOMException('Session changed', 'AbortError');
     }
 
     try {
-      const token = await auth.getToken();
       checkSession();
-      let data;
-      try {
-        data = await send(path, options, token);
-      } catch (error) {
-        checkSession();
-        if (!token || error.status !== 401) throw error;
-
-        const renewedToken = await auth.refreshToken?.(token);
-        checkSession();
-        if (!renewedToken) throw rejectedToken(error);
-
-        data = await send(path, options, renewedToken).catch((retryError) => {
-          throw retryError.status === 401 ? rejectedToken(retryError) : retryError;
-        });
-      }
+      token = auth.getToken();
+      const data = await send(path, options, token);
       checkSession();
       return data;
     } catch (error) {
       checkSession();
-      if (error instanceof SessionError) {
+      const failure = token && error.status === 401 ? rejectedToken(error) : error;
+      if (failure instanceof SessionError) {
         reset();
-        onSessionError(error.message);
+        onSessionError(failure.message);
       }
-      throw error;
+      throw failure;
     }
   }
 

@@ -9,6 +9,9 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"library/reservations/auth"
+	"library/reservations/log"
 )
 
 var (
@@ -25,7 +28,9 @@ func NewLibraryClient(catalogURL, inventoryURL string) *LibraryClient {
 	return &LibraryClient{
 		catalogURL:   strings.TrimRight(catalogURL, "/"),
 		inventoryURL: strings.TrimRight(inventoryURL, "/"),
-		http:         &http.Client{Timeout: 4 * time.Second},
+		http: &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}},
 	}
 }
 
@@ -43,12 +48,18 @@ func (c *LibraryClient) get(ctx context.Context, url string, output any) error {
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
+	auth.ForwardUser(req)
+	req.Header.Set(log.CorrelationHeader, log.CorrelationID(ctx))
 	res, err := c.http.Do(req)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	defer res.Body.Close()
 	switch res.StatusCode {
+	case http.StatusUnauthorized:
+		return auth.ErrInvalidToken
+	case http.StatusForbidden:
+		return auth.ErrForbidden
 	case http.StatusNotFound:
 		return ErrNotFound
 	case http.StatusOK:

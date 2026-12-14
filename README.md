@@ -69,7 +69,8 @@ Storitve objavljajo loge na exchange `library.logs` (tip `direct`, ključ `log`)
 Exchange, vrsto in vezavo ob povezavi deklarira vsaka storitev sama.
 
 - **Correlation ID** pride v glavi `X-Correlation-ID` ali pa ga storitev ustvari (UUID). Vrne ga v odgovoru in ga
-  posreduje naprej pri klicih drugih storitev (Inventory → Catalog), zato imajo vsi logi ene zahteve isti ID.
+  posreduje naprej pri klicih drugih storitev. To velja za Inventory → Catalog, Loans → Members in Inventory,
+  Reservations → Catalog in Inventory ter Reviews → Loans.
 - **Oblika** na stdout: `<čas> <nivo> <URL> Correlation: <id> [<storitev>] - <sporočilo>`, npr.
   `2026-12-14 20:11:27,536 INFO http://localhost:8083/copies Correlation: b468ecf7-… [inventory] - POST /copies 201 (10.03ms)`.
   V RabbitMQ gre isti zapis kot JSON (`timestamp`, `level`, `url`, `correlationId`, `service`, `message`).
@@ -82,34 +83,21 @@ Storitev **logs** (vrata 8087, samo `LIBRARIAN` JWT):
 | Klic | Opis |
 |---|---|
 | `POST /logs` | prenese vse loge iz vrste `logs` v svojo bazo in vrne `{"imported": n}` |
-| `GET /logs/{datumOd}/{datumDo}` | logi med datumoma (`2026-12-14`, oba dneva vključena), od najstarejšega |
+| `GET /logs/{datumOd}/{datumDo}` | logi, uvoženi v bazo med datumoma UTC (`2026-12-14`, oba dneva vključena) |
 | `DELETE /logs` | izbriše vse shranjene loge |
 
 ## Prijava v frontendu
 
-V Compose vpiši nastavitve v korensko datoteko `.env` in nato zaženi `docker compose up --build --wait`.
-Pri razvoju z Vite uporabi `frontend/.env.local` in po spremembi nastavitve znova zaženi Vite.
+Izbrana je **možnost A**. Frontend pošlje `{email, password}` na `POST /api/auth/login` in pričakuje
+`{accessToken}`. Members izda podpisan JWT s `sub`, `name`, `role`, `iat` in `exp`. Javna registracija uporablja
+`POST /api/auth/register`.
 
-- **Možnost A** uporablja `VITE_AUTH_MODE=jwt` (privzeto). Frontend pošlje `{email, password}` na
-  `POST /api/auth/login` in pričakuje `{accessToken}` kot v projektnem PDF-ju. Members izda JWT (HS256, velja 1 uro)
-  s `sub` (ID člana), `role`, `iat` in `exp`. Storitve preverijo podpis s skupnim `JWT_SECRET` in pravice.
-  Javna registracija uporablja `POST /api/auth/register` in vedno ustvari vlogo `MEMBER`.
-- **Možnost B** uporablja `VITE_AUTH_MODE=auth0` in nastavitve `VITE_AUTH0_DOMAIN` (domena brez `https://`),
-  `VITE_AUTH0_CLIENT_ID` in `VITE_AUTH0_AUDIENCE` (identifikator skupnega knjižničnega API-ja). V Auth0 nastavi
-  aplikacijo Single Page Application, vključi Refresh Token Rotation in za API vključi Allow Offline Access.
-  Vpiši `http://localhost:8080/auth/callback` med Allowed Callback URLs ter `http://localhost:8080`
-  med Allowed Logout URLs in Allowed Web Origins. Za Vite dodaj enake vrednosti z vrati `5173`.
-  Auth0 SDK uporablja Universal Login, Authorization Code s PKCE in rotirajoče refresh tokene.
-  Members, Catalog in Inventory zaenkrat sprejmejo samo lastni JWT iz možnosti A, Auth0 žetonov še ne. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
-- **Skupna pogodba** po prijavi `GET /api/auth/me` z glavo `Authorization: Bearer <token>` vrne objekt Member
-  z internim številskim `id`, `name`, `email` in `role` (`MEMBER` ali `LIBRARIAN`). Pri Auth0 Members poveže
-  preverjeni zunanji `sub` z internim članom. Frontend uporablja ta profil za prikaz in za `memberId` v obstoječih
-  pogodbah. Zahteve prijavljenega uporabnika prek `/api` nosijo isti dostopni žeton. Za neveljaven ali potekel žeton
-  naj storitve vrnejo `401`, po možnosti s kodo `invalid_token` ali `token_expired`. Pri `403` frontend izpiše
-  manjkajoče dovoljenje in ohrani sejo.
+Zahteve prijavljenega uporabnika nosijo glavo `Authorization: Bearer <token>`. Po prijavi `GET /api/auth/me`
+vrne profil člana s številskim `id`, `name`, `email`, `role` (`MEMBER` ali `LIBRARIAN`) in `status`.
+Frontend uporablja profil za prikaz in za `memberId` v zahtevah.
 
-Žetoni se hranijo v pomnilniku. V načinu Auth0 se dostopni žeton osveži med odprto sejo. Ob ponovnem nalaganju
-strani aplikacija omogoči novo prijavo. Prijava (`POST /auth/login`) in profil (`GET /auth/me`) sta v storitvi Members.
+Ob neveljavnem ali poteklem žetonu frontend po odgovoru `401` prikaže toast in zaključi sejo. Pri `403` prikaže
+manjkajoče dovoljenje in ohrani sejo. Žeton se hrani v pomnilniku. Ob ponovnem nalaganju strani je potrebna nova prijava.
 
 ## Predvidena struktura Go storitve
 
@@ -140,7 +128,7 @@ Nova končna točka: uredi `openapi.yaml` → `mise run generate` → prevajalni
 ## Dogovori med storitvami
 
 - **ID-ji** so cela števila (`int64`), ne nizi kot v primerih iz PDF-ja.
-- **JWT** (HS256, skupni `JWT_SECRET`): `sub` = ID člana kot niz, `role` = `MEMBER` | `LIBRARIAN`, `exp`. Vsaka storitev
+- **JWT** (HS256, skupni `JWT_SECRET`): `sub` = ID člana kot niz, `name`, `role`, `iat` in `exp`. Vsaka storitev
   žeton preveri sama, klic na Members ni potreben. Brez žetona `401`, z napačno vlogo `403`.
   Branje (knjige, žanri, izvodi, razpoložljivost, lokacije) je javno, spreminjanje samo za `LIBRARIAN`.
   Član vidi in ureja samo svoj račun (vloge in statusa ne more spremeniti).
@@ -149,7 +137,9 @@ Nova končna točka: uredi `openapi.yaml` → `mise run generate` → prevajalni
   (`available` ↔ `on_loan` z `expectedStatus`), ostale statuse nastavlja knjižničar.
 - **Začetni knjižničar** se ustvari ob zagonu Members iz `ADMIN_EMAIL` / `ADMIN_PASSWORD`
   (privzeto `admin@library.si` / `admin12345`), če še ne obstaja noben `LIBRARIAN`.
-- Interni klic Reviews → Loans uporablja `X-Service-Token`. Privzeti Compose token je namenjen lokalnemu testiranju.
+- Reviews posreduje uporabniški JWT na `GET /internal/loans/eligibility`, kjer Loans preveri članstvo in vrnjeno izposojo.
+  Članove poizvedbe za izposoje in rezervacije so omejene na njegove zapise. Knjižničar ima dostop do zapisov vseh članov.
+  Branje ocen je javno. Če je zahtevi za branje priložen JWT, ga Reviews preveri.
 - **Klici med storitvami**: znotraj compose uporabi `http://members:8080`, `http://catalog:8080`, `http://inventory:8080`.
 - **Status izvoda**: `available`, `on_loan`, `maintenance`, `lost`. Loans izposodi z
   `PATCH /copies/{id}` `{"status":"on_loan","expectedStatus":"available"}`; 409 pomeni, da je izvod že nekdo zasedel.

@@ -49,7 +49,7 @@ type Invoker interface {
 	ImportLogs(ctx context.Context) (*ImportResult, error)
 	// ListLogs invokes listLogs operation.
 	//
-	// Stored logs written between two dates, both days included (LIBRARIAN).
+	// Stored logs imported between two dates, both days included (LIBRARIAN).
 	//
 	// GET /logs/{dateFrom}/{dateTo}
 	ListLogs(ctx context.Context, params ListLogsParams) ([]LogEntry, error)
@@ -404,7 +404,7 @@ func (c *Client) sendImportLogs(ctx context.Context) (res *ImportResult, err err
 
 // ListLogs invokes listLogs operation.
 //
-// Stored logs written between two dates, both days included (LIBRARIAN).
+// Stored logs imported between two dates, both days included (LIBRARIAN).
 //
 // GET /logs/{dateFrom}/{dateTo}
 func (c *Client) ListLogs(ctx context.Context, params ListLogsParams) ([]LogEntry, error) {

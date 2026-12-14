@@ -10,5 +10,5 @@ type Log struct {
 	CorrelationID string `gorm:"index"`
 	Service       string `gorm:"index"`
 	Message       string
-	ImportedAt    time.Time `gorm:"not null"`
+	ImportedAt    time.Time `gorm:"not null;index"`
 }

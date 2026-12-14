@@ -13,8 +13,8 @@ import (
 
 // SecurityHandler is handler for security parameters.
 type SecurityHandler interface {
-	// HandleServiceToken handles ServiceToken security.
-	HandleServiceToken(ctx context.Context, operationName OperationName, t ServiceToken) (context.Context, error)
+	// HandleBearerAuth handles bearerAuth security.
+	HandleBearerAuth(ctx context.Context, operationName OperationName, t BearerAuth) (context.Context, error)
 }
 
 func findAuthorization(h http.Header, prefix string) (string, bool) {
@@ -32,23 +32,32 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 	return "", false
 }
 
-// operationRolesServiceToken is a private map storing roles per operation.
-var operationRolesServiceToken = map[string][]string{
+// operationRolesBearerAuth is a private map storing roles per operation.
+var operationRolesBearerAuth = map[string][]string{
 	CheckEligibilityOperation: []string{},
+	ClearLoanNoteOperation:    []string{},
+	CreateLoanOperation:       []string{},
+	DeleteLoanOperation:       []string{},
+	GetLoanOperation:          []string{},
+	ListLoansOperation:        []string{},
+	ReturnLoanOperation:       []string{},
+	ReturnLoanLegacyOperation: []string{},
+	SetLoanNoteOperation:      []string{},
+	UpdateLoanOperation:       []string{},
 }
 
-// GetRolesForServiceToken returns the required roles for the given operation.
+// GetRolesForBearerAuth returns the required roles for the given operation.
 //
 // This is useful for authorization scenarios where you need to know which roles
 // are required for an operation.
 //
 // Example:
 //
-//	requiredRoles := GetRolesForServiceToken(AddPetOperation)
+//	requiredRoles := GetRolesForBearerAuth(AddPetOperation)
 //
 // Returns nil if the operation has no role requirements or if the operation is unknown.
-func GetRolesForServiceToken(operation string) []string {
-	roles, ok := operationRolesServiceToken[operation]
+func GetRolesForBearerAuth(operation string) []string {
+	roles, ok := operationRolesBearerAuth[operation]
 	if !ok {
 		return nil
 	}
@@ -58,16 +67,15 @@ func GetRolesForServiceToken(operation string) []string {
 	return result
 }
 
-func (s *Server) securityServiceToken(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
-	var t ServiceToken
-	const parameterName = "X-Service-Token"
-	value := req.Header.Get(parameterName)
-	if value == "" {
+func (s *Server) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
+	var t BearerAuth
+	token, ok := findAuthorization(req.Header, "Bearer")
+	if !ok {
 		return ctx, false, nil
 	}
-	t.APIKey = value
-	t.Roles = operationRolesServiceToken[operationName]
-	rctx, err := s.sec.HandleServiceToken(ctx, operationName, t)
+	t.Token = token
+	t.Roles = operationRolesBearerAuth[operationName]
+	rctx, err := s.sec.HandleBearerAuth(ctx, operationName, t)
 	if errors.Is(err, ogenerrors.ErrSkipServerSecurity) {
 		return nil, false, nil
 	} else if err != nil {
@@ -78,15 +86,15 @@ func (s *Server) securityServiceToken(ctx context.Context, operationName Operati
 
 // SecuritySource is provider of security values (tokens, passwords, etc.).
 type SecuritySource interface {
-	// ServiceToken provides ServiceToken security value.
-	ServiceToken(ctx context.Context, operationName OperationName) (ServiceToken, error)
+	// BearerAuth provides bearerAuth security value.
+	BearerAuth(ctx context.Context, operationName OperationName) (BearerAuth, error)
 }
 
-func (s *Client) securityServiceToken(ctx context.Context, operationName OperationName, req *http.Request) error {
-	t, err := s.sec.ServiceToken(ctx, operationName)
+func (s *Client) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
+	t, err := s.sec.BearerAuth(ctx, operationName)
 	if err != nil {
-		return errors.Wrap(err, "security source \"ServiceToken\"")
+		return errors.Wrap(err, "security source \"BearerAuth\"")
 	}
-	req.Header.Set("X-Service-Token", t.APIKey)
+	req.Header.Set("Authorization", "Bearer "+t.Token)
 	return nil
 }

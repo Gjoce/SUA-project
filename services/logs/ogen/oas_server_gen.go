@@ -28,7 +28,7 @@ type Handler interface {
 	ImportLogs(ctx context.Context) (*ImportResult, error)
 	// ListLogs implements listLogs operation.
 	//
-	// Stored logs written between two dates, both days included (LIBRARIAN).
+	// Stored logs imported between two dates, both days included (LIBRARIAN).
 	//
 	// GET /logs/{dateFrom}/{dateTo}
 	ListLogs(ctx context.Context, params ListLogsParams) ([]LogEntry, error)

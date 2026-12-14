@@ -7,6 +7,8 @@ type Config struct {
 	DBPath       string
 	CatalogURL   string
 	InventoryURL string
+	JWTSecret    string
+	RabbitURL    string
 }
 
 func Load() Config {
@@ -15,6 +17,8 @@ func Load() Config {
 		DBPath:       env("DB_PATH", "../../build/reservations.db"),
 		CatalogURL:   env("CATALOG_URL", "http://localhost:8082"),
 		InventoryURL: env("INVENTORY_URL", "http://localhost:8083"),
+		JWTSecret:    env("JWT_SECRET", "dev-secret-change-me"),
+		RabbitURL:    env("RABBITMQ_URL", "amqp://library:library@localhost:5672/"),
 	}
 }
 

@@ -9,20 +9,24 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"library/reviews/auth"
+	"library/reviews/log"
 )
 
 var ErrUnavailable = errors.New("dependent service unavailable")
 
 type LoansClient struct {
-	baseURL, token string
-	http           *http.Client
+	baseURL string
+	http    *http.Client
 }
 
-func NewLoansClient(baseURL, token string) *LoansClient {
+func NewLoansClient(baseURL string) *LoansClient {
 	return &LoansClient{
 		baseURL: strings.TrimRight(baseURL, "/"),
-		token:   token,
-		http:    &http.Client{Timeout: 4 * time.Second},
+		http: &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}},
 	}
 }
 
@@ -32,13 +36,20 @@ func (c *LoansClient) Eligible(ctx context.Context, memberID, bookID int64) (boo
 	if err != nil {
 		return false, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
-	req.Header.Set("X-Service-Token", c.token)
+	auth.ForwardUser(req)
+	req.Header.Set(log.CorrelationHeader, log.CorrelationID(ctx))
 	res, err := c.http.Do(req)
 	if err != nil {
 		return false, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
+	switch res.StatusCode {
+	case http.StatusOK:
+	case http.StatusUnauthorized:
+		return false, auth.ErrInvalidToken
+	case http.StatusForbidden:
+		return false, auth.ErrForbidden
+	default:
 		return false, fmt.Errorf("%w: Loans returned HTTP %d", ErrUnavailable, res.StatusCode)
 	}
 	var result struct{ Eligible bool }
