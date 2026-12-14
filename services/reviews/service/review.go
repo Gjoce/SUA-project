@@ -8,6 +8,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"library/reviews/auth"
 	"library/reviews/client"
 	"library/reviews/model"
 	"library/reviews/repository"
@@ -23,6 +24,9 @@ func NewReviewService(repo *repository.ReviewRepository, loans *client.LoansClie
 }
 
 func (s *ReviewService) Create(ctx context.Context, memberID, bookID int64, rating int, comment string) (*model.Review, error) {
+	if err := auth.RequireSelf(ctx, memberID); err != nil {
+		return nil, err
+	}
 	eligible, err := s.loans.Eligible(ctx, memberID, bookID)
 	if err != nil {
 		return nil, err
@@ -47,15 +51,28 @@ func (s *ReviewService) Update(ctx context.Context, id int64, rating int, commen
 	if err != nil {
 		return nil, err
 	}
+	if err := auth.RequireSelf(ctx, review.MemberID); err != nil {
+		return nil, err
+	}
 	review.Rating, review.Comment = rating, strings.TrimSpace(comment)
 	return review, s.repo.Update(ctx, review)
 }
 
 func (s *ReviewService) Delete(ctx context.Context, id int64) error {
+	review, err := s.repo.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := auth.RequireMember(ctx, review.MemberID); err != nil {
+		return err
+	}
 	return s.repo.Delete(ctx, id)
 }
 
 func (s *ReviewService) CreateReport(ctx context.Context, reviewID, memberID int64, reason string) (*model.Report, error) {
+	if err := auth.RequireSelf(ctx, memberID); err != nil {
+		return nil, err
+	}
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
 		return nil, fmt.Errorf("%w: reason cannot be blank", ErrInvalid)
@@ -78,6 +95,9 @@ func (s *ReviewService) CreateReport(ctx context.Context, reviewID, memberID int
 }
 
 func (s *ReviewService) UpdateReport(ctx context.Context, reviewID, reportID, memberID int64, reason string) (*model.Report, error) {
+	if err := auth.RequireSelf(ctx, memberID); err != nil {
+		return nil, err
+	}
 	report, err := s.repo.GetReport(ctx, reviewID, reportID)
 	if err != nil {
 		return nil, err
@@ -94,8 +114,11 @@ func (s *ReviewService) UpdateReport(ctx context.Context, reviewID, reportID, me
 }
 
 func (s *ReviewService) DeleteReport(ctx context.Context, reviewID, reportID int64) error {
-	_, err := s.repo.GetReport(ctx, reviewID, reportID)
+	report, err := s.repo.GetReport(ctx, reviewID, reportID)
 	if err != nil {
+		return err
+	}
+	if err := auth.RequireMember(ctx, report.MemberID); err != nil {
 		return err
 	}
 	return s.repo.DeleteReport(ctx, reportID)

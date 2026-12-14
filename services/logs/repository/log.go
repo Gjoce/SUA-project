@@ -22,8 +22,8 @@ func (r *LogRepository) CreateAll(logs []model.Log, tx ...*gorm.DB) error {
 
 func (r *LogRepository) ListBetween(from, to time.Time, tx ...*gorm.DB) ([]model.Log, error) {
 	logs := []model.Log{}
-
-	return logs, conn(r.db, tx).Where("timestamp >= ? AND timestamp < ?", from, to).Order("timestamp, id").Find(&logs).Error
+	err := conn(r.db, tx).Where("imported_at >= ? AND imported_at < ?", from, to).Order("timestamp, id").Find(&logs).Error
+	return logs, err
 }
 
 func (r *LogRepository) DeleteAll(tx ...*gorm.DB) error {

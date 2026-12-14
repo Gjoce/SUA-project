@@ -67,7 +67,7 @@ paths:
       tags:
         - logs
       operationId: listLogs
-      summary: Stored logs written between two dates, both days included (LIBRARIAN)
+      summary: Stored logs imported between two dates, both days included (LIBRARIAN)
       parameters:
         - name: dateFrom
           in: path

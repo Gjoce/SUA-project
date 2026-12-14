@@ -6,12 +6,16 @@ servers:
   -
     url: http://127.0.0.1:8085
     description: Direct
+security:
+  - bearerAuth: []
+
 paths:
   /health:
     get:
       tags:
         - health
       operationId: health
+      security: []
       summary: Liveness check
       responses:
         "200":
@@ -197,6 +201,11 @@ paths:
         default:
           $ref: "#/components/responses/Default"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
     Default:
       description: Error

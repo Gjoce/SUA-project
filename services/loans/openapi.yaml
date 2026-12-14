@@ -6,12 +6,16 @@ servers:
   -
     url: http://127.0.0.1:8084
     description: Direct
+security:
+  - bearerAuth: []
+
 paths:
   /health:
     get:
       tags:
         - health
       operationId: health
+      security: []
       summary: Liveness check
       responses:
         "200":
@@ -223,9 +227,6 @@ paths:
         - loans
       operationId: checkEligibility
       summary: "Check a completed loan (internal)"
-      security:
-        -
-          ServiceToken: []
       parameters:
         -
           name: memberId
@@ -254,10 +255,10 @@ paths:
           $ref: "#/components/responses/Default"
 components:
   securitySchemes:
-    ServiceToken:
-      type: apiKey
-      in: header
-      name: X-Service-Token
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
     Default:
       description: Error

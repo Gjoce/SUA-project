@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
+	"library/loans/auth"
 	"library/loans/model"
 	"library/loans/repository"
 )
@@ -59,13 +60,14 @@ func setup(t *testing.T) (*gorm.DB, *LoanService, *testLibrary) {
 
 func TestCreateRestoresCopyOnWriteFailure(t *testing.T) {
 	db, service, library := setup(t)
+	ctx := auth.WithClaims(t.Context(), auth.Claims{MemberID: 1, Role: auth.RoleMember})
 	rejected := errors.New("write rejected")
 	if err := db.Callback().Create().Before("gorm:create").Register("reject loan insert", func(tx *gorm.DB) {
 		tx.AddError(rejected)
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.Create(t.Context(), 1, 2, 3); !errors.Is(err, rejected) {
+	if _, err := service.Create(ctx, 1, 2, 3); !errors.Is(err, rejected) {
 		t.Fatalf("Create error = %v, want write error", err)
 	}
 	if library.status != available {
@@ -75,7 +77,8 @@ func TestCreateRestoresCopyOnWriteFailure(t *testing.T) {
 
 func TestReturnRestoresCopyOnWriteFailure(t *testing.T) {
 	db, service, library := setup(t)
-	loan, err := service.Create(t.Context(), 1, 2, 3)
+	ctx := auth.WithClaims(t.Context(), auth.Claims{MemberID: 1, Role: auth.RoleMember})
+	loan, err := service.Create(ctx, 1, 2, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +88,7 @@ func TestReturnRestoresCopyOnWriteFailure(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.Return(t.Context(), loan.ID); !errors.Is(err, rejected) {
+	if _, err := service.Return(ctx, loan.ID); !errors.Is(err, rejected) {
 		t.Fatalf("Return error = %v, want write error", err)
 	}
 	if library.status != onLoan {
@@ -100,7 +103,8 @@ func TestOnlyOneConcurrentLoanCanBorrowTheSameCopy(t *testing.T) {
 	for _, memberID := range []int64{1, 2} {
 		go func() {
 			<-start
-			_, err := service.Create(t.Context(), memberID, 3, 4)
+			ctx := auth.WithClaims(t.Context(), auth.Claims{MemberID: memberID, Role: auth.RoleMember})
+			_, err := service.Create(ctx, memberID, 3, 4)
 			results <- err
 		}()
 	}

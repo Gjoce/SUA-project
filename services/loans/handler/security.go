@@ -2,24 +2,23 @@ package handler
 
 import (
 	"context"
-	"crypto/subtle"
 
+	"library/loans/auth"
 	api "library/loans/ogen"
-	"library/loans/service"
 )
 
-type Security struct{ token string }
-
-func NewSecurity(token string) *Security { return &Security{token: token} }
-
-func (s *Security) HandleServiceToken(ctx context.Context, _ api.OperationName, token api.ServiceToken) (context.Context, error) {
-	if s.token == "" || subtle.ConstantTimeCompare([]byte(s.token), []byte(token.APIKey)) != 1 {
-		return ctx, service.ErrUnauthorized
+func (h *Handler) HandleBearerAuth(ctx context.Context, _ api.OperationName, token api.BearerAuth) (context.Context, error) {
+	claims, err := auth.Parse(h.jwtSecret, token.Token)
+	if err != nil {
+		return nil, err
 	}
-	return ctx, nil
+	return auth.WithClaims(ctx, claims), nil
 }
 
 func (h *Handler) CheckEligibility(ctx context.Context, params api.CheckEligibilityParams) (*api.Eligibility, error) {
+	if err := auth.RequireMember(ctx, params.MemberId); err != nil {
+		return nil, err
+	}
 	eligible, err := h.loans.Eligible(ctx, params.MemberId, params.BookId)
 	if err != nil {
 		return nil, err

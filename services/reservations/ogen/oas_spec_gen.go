@@ -87,7 +87,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -119,7 +126,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reservations/{reservationId}": {
@@ -157,7 +171,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -203,7 +224,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -232,7 +260,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reservations/{reservationId}/cancel": {
@@ -270,7 +305,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reservations/{reservationId}/note": {
@@ -301,7 +343,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reservations/{reservationId}/notification": {
@@ -349,7 +398,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     }
   },
@@ -358,6 +414,9 @@ const (
       "Error": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string"
+          },
           "message": {
             "type": "string"
           }
@@ -475,6 +534,16 @@ const (
           }
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "flows": {
+          
+        }
+      }
     }
   }
 }`
@@ -527,6 +596,8 @@ paths:
                                     $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         post:
             tags:
                 - reservations
@@ -547,6 +618,8 @@ paths:
                                 $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reservations/{reservationId}:
         get:
             tags:
@@ -572,6 +645,8 @@ paths:
                                 $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         put:
             tags:
                 - reservations
@@ -602,6 +677,8 @@ paths:
                                 $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - reservations
@@ -622,6 +699,8 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reservations/{reservationId}/cancel:
         post:
             tags:
@@ -647,6 +726,8 @@ paths:
                                 $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reservations/{reservationId}/note:
         delete:
             tags:
@@ -668,6 +749,8 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reservations/{reservationId}/notification:
         put:
             tags:
@@ -699,11 +782,15 @@ paths:
                                 $ref: '#/components/schemas/Reservation'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
 components:
     schemas:
         Error:
             type: object
             properties:
+                code:
+                    type: string
                 message:
                     type: string
         Health:
@@ -785,10 +872,16 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/Error'
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            flows: {}
 `
 
-	specJSONETag = "\"d7af178cc4f3c345e8f61b7f93b8954d\""
-	specYAMLETag = "\"a4cd4c20403436e783c7e5cc5ed98050\""
+	specJSONETag = "\"3f788a8c725682e9e6ced60cc2ae4e6a\""
+	specYAMLETag = "\"23cf1ccbceb7ac3b57533ac9f7e17942\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

@@ -64,7 +64,17 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          },
+          {
+            
+          }
+        ]
       }
     },
     "/health": {
@@ -122,7 +132,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reviews/{reviewId}": {
@@ -160,7 +177,17 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          },
+          {
+            
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -206,7 +233,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -235,7 +269,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reviews/{reviewId}/reports": {
@@ -283,7 +324,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/reviews/{reviewId}/reports/{reportId}": {
@@ -343,7 +391,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -384,7 +439,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     }
   },
@@ -393,6 +455,9 @@ const (
       "Error": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string"
+          },
           "message": {
             "type": "string"
           }
@@ -560,6 +625,16 @@ const (
           }
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "flows": {
+          
+        }
+      }
     }
   }
 }`
@@ -598,6 +673,9 @@ paths:
                                     $ref: '#/components/schemas/Review'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
+                - {}
     /health:
         get:
             tags:
@@ -634,6 +712,8 @@ paths:
                                 $ref: '#/components/schemas/Review'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reviews/{reviewId}:
         get:
             tags:
@@ -659,6 +739,9 @@ paths:
                                 $ref: '#/components/schemas/Review'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
+                - {}
         put:
             tags:
                 - reviews
@@ -689,6 +772,8 @@ paths:
                                 $ref: '#/components/schemas/Review'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - reviews
@@ -709,6 +794,8 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reviews/{reviewId}/reports:
         post:
             tags:
@@ -740,6 +827,8 @@ paths:
                                 $ref: '#/components/schemas/Report'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /reviews/{reviewId}/reports/{reportId}:
         put:
             tags:
@@ -780,6 +869,8 @@ paths:
                                 $ref: '#/components/schemas/Report'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - reviews
@@ -809,11 +900,15 @@ paths:
                     description: Completed
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
 components:
     schemas:
         Error:
             type: object
             properties:
+                code:
+                    type: string
                 message:
                     type: string
         Health:
@@ -936,10 +1031,16 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/Error'
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            flows: {}
 `
 
-	specJSONETag = "\"46f65bc5cd38daff17beacd65eb98d8e\""
-	specYAMLETag = "\"fb029b6ddffd8192f41ef9e4c8b9471b\""
+	specJSONETag = "\"c89723ee2e998c41ba6a9d42a49e493b\""
+	specYAMLETag = "\"7d4b373446f397da4c41e694d258dd88\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

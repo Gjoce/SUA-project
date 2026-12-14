@@ -6,12 +6,16 @@ servers:
   -
     url: http://127.0.0.1:8086
     description: Direct
+security:
+  - bearerAuth: []
+
 paths:
   /health:
     get:
       tags:
         - health
       operationId: health
+      security: []
       summary: Liveness check
       responses:
         "200":
@@ -36,6 +40,9 @@ paths:
       tags:
         - reviews
       operationId: listBookReviews
+      security:
+        - bearerAuth: []
+        - {}
       summary: List reviews for a book
       responses:
         "200":
@@ -83,6 +90,9 @@ paths:
       tags:
         - reviews
       operationId: getReview
+      security:
+        - bearerAuth: []
+        - {}
       summary: Read a review
       responses:
         "200":
@@ -202,6 +212,11 @@ paths:
         default:
           $ref: "#/components/responses/Default"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
     Default:
       description: Error

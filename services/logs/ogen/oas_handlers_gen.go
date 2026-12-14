@@ -540,7 +540,7 @@ func (s *Server) handleImportLogsRequest(args [0]string, argsEscaped bool, w htt
 
 // handleListLogsRequest handles listLogs operation.
 //
-// Stored logs written between two dates, both days included (LIBRARIAN).
+// Stored logs imported between two dates, both days included (LIBRARIAN).
 //
 // GET /logs/{dateFrom}/{dateTo}
 func (s *Server) handleListLogsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -678,7 +678,7 @@ func (s *Server) handleListLogsRequest(args [2]string, argsEscaped bool, w http.
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ListLogsOperation,
-			OperationSummary: "Stored logs written between two dates, both days included (LIBRARIAN)",
+			OperationSummary: "Stored logs imported between two dates, both days included (LIBRARIAN)",
 			OperationID:      "listLogs",
 			Body:             nil,
 			RawBody:          rawBody,

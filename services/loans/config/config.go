@@ -7,7 +7,8 @@ type Config struct {
 	DBPath       string
 	MembersURL   string
 	InventoryURL string
-	ServiceToken string
+	JWTSecret    string
+	RabbitURL    string
 }
 
 func Load() Config {
@@ -16,7 +17,8 @@ func Load() Config {
 		DBPath:       env("DB_PATH", "../../build/loans.db"),
 		MembersURL:   env("MEMBERS_URL", "http://localhost:8081"),
 		InventoryURL: env("INVENTORY_URL", "http://localhost:8083"),
-		ServiceToken: env("SERVICE_TOKEN", "local-demo-service-token"),
+		JWTSecret:    env("JWT_SECRET", "dev-secret-change-me"),
+		RabbitURL:    env("RABBITMQ_URL", "amqp://library:library@localhost:5672/"),
 	}
 }
 
