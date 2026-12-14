@@ -67,7 +67,7 @@ paths:
       tags:
         - books
       operationId: createBook
-      summary: Add a book
+      summary: Add a book (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -83,6 +83,8 @@ paths:
                 $ref: "#/components/schemas/Book"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /books/{bookId}:
     parameters:
@@ -105,7 +107,7 @@ paths:
       tags:
         - books
       operationId: updateBook
-      summary: Replace a book
+      summary: Replace a book (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -121,16 +123,20 @@ paths:
                 $ref: "#/components/schemas/Book"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - books
       operationId: deleteBook
-      summary: Remove a book
+      summary: Remove a book (LIBRARIAN)
       responses:
         "204":
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /genres:
     get:
@@ -153,7 +159,7 @@ paths:
       tags:
         - genres
       operationId: createGenre
-      summary: Add a genre
+      summary: Add a genre (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -169,6 +175,8 @@ paths:
                 $ref: "#/components/schemas/Genre"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /genres/{genreId}:
     parameters:
@@ -177,7 +185,7 @@ paths:
       tags:
         - genres
       operationId: updateGenre
-      summary: Rename a genre
+      summary: Rename a genre (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -193,18 +201,27 @@ paths:
                 $ref: "#/components/schemas/Genre"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - genres
       operationId: deleteGenre
-      summary: Remove an unused genre; 409 while books still use it
+      summary: Remove an unused genre; 409 while books still use it (LIBRARIAN)
       responses:
         "204":
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 
   parameters:
     BookId:

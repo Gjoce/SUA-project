@@ -10,9 +10,11 @@ const (
 	CreateMemberOperation   OperationName = "CreateMember"
 	DeleteMemberOperation   OperationName = "DeleteMember"
 	DeleteMembersOperation  OperationName = "DeleteMembers"
+	GetMeOperation          OperationName = "GetMe"
 	GetMemberOperation      OperationName = "GetMember"
 	HealthOperation         OperationName = "Health"
 	ListMembersOperation    OperationName = "ListMembers"
+	LoginOperation          OperationName = "Login"
 	RegisterOperation       OperationName = "Register"
 	UpdateMemberOperation   OperationName = "UpdateMember"
 )

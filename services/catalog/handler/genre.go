@@ -20,6 +20,10 @@ func (h *Handler) ListGenres(ctx context.Context) ([]api.Genre, error) {
 }
 
 func (h *Handler) CreateGenre(ctx context.Context, req *api.GenreInput) (*api.Genre, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	g, err := h.catalog.CreateGenre(req.Name)
 	if err != nil {
 		return nil, err
@@ -29,6 +33,10 @@ func (h *Handler) CreateGenre(ctx context.Context, req *api.GenreInput) (*api.Ge
 }
 
 func (h *Handler) UpdateGenre(ctx context.Context, req *api.GenreInput, params api.UpdateGenreParams) (*api.Genre, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	g, err := h.catalog.UpdateGenre(params.GenreId, req.Name)
 	if err != nil {
 		return nil, err
@@ -38,5 +46,9 @@ func (h *Handler) UpdateGenre(ctx context.Context, req *api.GenreInput, params a
 }
 
 func (h *Handler) DeleteGenre(ctx context.Context, params api.DeleteGenreParams) error {
+	if err := requireLibrarian(ctx); err != nil {
+		return err
+	}
+
 	return h.catalog.DeleteGenre(params.GenreId)
 }

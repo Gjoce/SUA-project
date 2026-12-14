@@ -31,6 +31,10 @@ func (h *Handler) GetBook(ctx context.Context, params api.GetBookParams) (*api.B
 }
 
 func (h *Handler) CreateBook(ctx context.Context, req *api.BookInput) (*api.Book, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	b, err := h.catalog.CreateBook(bookInput(req))
 	if err != nil {
 		return nil, err
@@ -40,6 +44,10 @@ func (h *Handler) CreateBook(ctx context.Context, req *api.BookInput) (*api.Book
 }
 
 func (h *Handler) UpdateBook(ctx context.Context, req *api.BookInput, params api.UpdateBookParams) (*api.Book, error) {
+	if err := requireLibrarian(ctx); err != nil {
+		return nil, err
+	}
+
 	b, err := h.catalog.UpdateBook(params.BookId, bookInput(req))
 	if err != nil {
 		return nil, err
@@ -49,6 +57,10 @@ func (h *Handler) UpdateBook(ctx context.Context, req *api.BookInput, params api
 }
 
 func (h *Handler) DeleteBook(ctx context.Context, params api.DeleteBookParams) error {
+	if err := requireLibrarian(ctx); err != nil {
+		return err
+	}
+
 	return h.catalog.DeleteBook(params.BookId)
 }
 

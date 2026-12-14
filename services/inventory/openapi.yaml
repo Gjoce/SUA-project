@@ -85,7 +85,7 @@ paths:
       tags:
         - copies
       operationId: createCopy
-      summary: Add a physical copy of a catalog book; the book is verified with Catalog
+      summary: Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -101,6 +101,8 @@ paths:
                 $ref: "#/components/schemas/Copy"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /copies/{copyId}:
     parameters:
@@ -123,7 +125,7 @@ paths:
       tags:
         - copies
       operationId: updateCopy
-      summary: Replace book, barcode and location of a copy; status is changed with PATCH
+      summary: Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -139,14 +141,16 @@ paths:
                 $ref: "#/components/schemas/Copy"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     patch:
       tags:
         - copies
       operationId: setCopyStatus
-      summary: |
+      summary: |-
         Atomically change the status of a copy (used by the Loans service).
         With expectedStatus set the change only happens if the copy is currently in that status,
-        otherwise 409, so two concurrent loans of the last copy can't both succeed.
+        otherwise 409, so two concurrent loans of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan)
       requestBody:
         required: true
         content:
@@ -162,16 +166,20 @@ paths:
                 $ref: "#/components/schemas/Copy"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - copies
       operationId: deleteCopy
-      summary: Remove a copy; 409 while it is on loan
+      summary: Remove a copy; 409 while it is on loan (LIBRARIAN)
       responses:
         "204":
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /locations:
     get:
@@ -194,7 +202,7 @@ paths:
       tags:
         - locations
       operationId: createLocation
-      summary: Add a location
+      summary: Add a location (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -210,6 +218,8 @@ paths:
                 $ref: "#/components/schemas/Location"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
   /locations/{locationId}:
     parameters:
@@ -218,7 +228,7 @@ paths:
       tags:
         - locations
       operationId: updateLocation
-      summary: Replace a location
+      summary: Replace a location (LIBRARIAN)
       requestBody:
         required: true
         content:
@@ -234,18 +244,27 @@ paths:
                 $ref: "#/components/schemas/Location"
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
     delete:
       tags:
         - locations
       operationId: deleteLocation
-      summary: Remove an empty location; 409 while copies are shelved there
+      summary: Remove an empty location; 409 while copies are shelved there (LIBRARIAN)
       responses:
         "204":
           description: Deleted
         default:
           $ref: "#/components/responses/Default"
+      security:
+        - bearerAuth: []
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 
   parameters:
     BookId:

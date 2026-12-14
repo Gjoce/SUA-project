@@ -4,20 +4,25 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
+	"library/members/auth"
 	"library/members/model"
 	"library/members/repository"
 )
 
+const tokenTTL = time.Hour
+
 type MemberService struct {
-	repo *repository.MemberRepository
+	repo      *repository.MemberRepository
+	jwtSecret []byte
 }
 
-func NewMemberService(repo *repository.MemberRepository) *MemberService {
-	return &MemberService{repo: repo}
+func NewMemberService(repo *repository.MemberRepository, jwtSecret []byte) *MemberService {
+	return &MemberService{repo: repo, jwtSecret: jwtSecret}
 }
 
 type UpdateInput struct {
@@ -52,6 +57,41 @@ func (s *MemberService) Create(name, email, password, role string) (*model.Membe
 	}
 
 	return m, nil
+}
+
+func (s *MemberService) Login(email, password string) (string, int, error) {
+	m, err := s.repo.FindByEmail(normalizeEmail(email))
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return "", 0, fmt.Errorf("%w: wrong email or password", ErrUnauthorized)
+	}
+	if err != nil {
+		return "", 0, err
+	}
+	if bcrypt.CompareHashAndPassword([]byte(m.PasswordHash), []byte(password)) != nil {
+		return "", 0, fmt.Errorf("%w: wrong email or password", ErrUnauthorized)
+	}
+	if m.Status != model.StatusActive {
+		return "", 0, fmt.Errorf("%w: membership is suspended", ErrForbidden)
+	}
+
+	token, err := auth.Issue(s.jwtSecret, m.ID, m.Name, m.Role, tokenTTL)
+	if err != nil {
+		return "", 0, fmt.Errorf("sign token: %w", err)
+	}
+
+	return token, int(tokenTTL.Seconds()), nil
+}
+
+func (s *MemberService) EnsureLibrarian(email, password string) (bool, error) {
+	n, err := s.repo.CountByRole(model.RoleLibrarian)
+	if err != nil || n > 0 {
+		return false, err
+	}
+	if _, err := s.Create("Librarian", email, password, model.RoleLibrarian); err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 func (s *MemberService) Get(id int64) (*model.Member, error) {

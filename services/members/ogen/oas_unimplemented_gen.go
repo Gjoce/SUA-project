@@ -15,7 +15,7 @@ var _ Handler = UnimplementedHandler{}
 
 // ChangePassword implements changePassword operation.
 //
-// Change a member's password; the current one has to match.
+// Change a member's password; the current one has to match (the member themself or a LIBRARIAN).
 //
 // PUT /members/{memberId}/password
 func (UnimplementedHandler) ChangePassword(ctx context.Context, req *ChangePasswordRequest, params ChangePasswordParams) error {
@@ -24,7 +24,7 @@ func (UnimplementedHandler) ChangePassword(ctx context.Context, req *ChangePassw
 
 // CreateMember implements createMember operation.
 //
-// Add a member with any role.
+// Add a member with any role (LIBRARIAN).
 //
 // POST /members
 func (UnimplementedHandler) CreateMember(ctx context.Context, req *CreateMemberRequest) (r *Member, _ error) {
@@ -33,7 +33,7 @@ func (UnimplementedHandler) CreateMember(ctx context.Context, req *CreateMemberR
 
 // DeleteMember implements deleteMember operation.
 //
-// Remove a member.
+// Remove a member (LIBRARIAN).
 //
 // DELETE /members/{memberId}
 func (UnimplementedHandler) DeleteMember(ctx context.Context, params DeleteMemberParams) error {
@@ -42,16 +42,25 @@ func (UnimplementedHandler) DeleteMember(ctx context.Context, params DeleteMembe
 
 // DeleteMembers implements deleteMembers operation.
 //
-// Remove every member with the given status, e.g. all suspended members.
+// Remove every member with the given status, e.g. all suspended members (LIBRARIAN).
 //
 // DELETE /members
 func (UnimplementedHandler) DeleteMembers(ctx context.Context, params DeleteMembersParams) error {
 	return ht.ErrNotImplemented
 }
 
+// GetMe implements getMe operation.
+//
+// The member the JWT belongs to.
+//
+// GET /auth/me
+func (UnimplementedHandler) GetMe(ctx context.Context) (r *Member, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetMember implements getMember operation.
 //
-// One member (also used internally by Loans).
+// One member (also used internally by Loans) (the member themself or a LIBRARIAN).
 //
 // GET /members/{memberId}
 func (UnimplementedHandler) GetMember(ctx context.Context, params GetMemberParams) (r *Member, _ error) {
@@ -69,10 +78,19 @@ func (UnimplementedHandler) Health(ctx context.Context) (r *Health, _ error) {
 
 // ListMembers implements listMembers operation.
 //
-// List members.
+// List members (LIBRARIAN).
 //
 // GET /members
 func (UnimplementedHandler) ListMembers(ctx context.Context, params ListMembersParams) (r []Member, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// Login implements login operation.
+//
+// Exchange email and password for a JWT.
+//
+// POST /auth/login
+func (UnimplementedHandler) Login(ctx context.Context, req *LoginRequest) (r *TokenResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -87,7 +105,8 @@ func (UnimplementedHandler) Register(ctx context.Context, req *RegisterRequest) 
 
 // UpdateMember implements updateMember operation.
 //
-// Replace name, email, role and status of a member.
+// Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and
+// status only a LIBRARIAN).
 //
 // PUT /members/{memberId}
 func (UnimplementedHandler) UpdateMember(ctx context.Context, req *UpdateMemberRequest, params UpdateMemberParams) (r *Member, _ error) {

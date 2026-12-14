@@ -12,16 +12,18 @@ import (
 
 var (
 	rn1AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"POST": "Authorization,Content-Type",
 	}
 	rn5AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
+		"DELETE": "Authorization",
+		"PUT":    "Authorization,Content-Type",
 	}
 	rn3AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"POST": "Authorization,Content-Type",
 	}
 	rn7AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
+		"DELETE": "Authorization",
+		"PUT":    "Authorization,Content-Type",
 	}
 )
 
@@ -365,7 +367,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = CreateBookOperation
-						r.summary = "Add a book"
+						r.summary = "Add a book (LIBRARIAN)"
 						r.operationID = "createBook"
 						r.operationGroup = ""
 						r.pathPattern = "/books"
@@ -399,7 +401,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = DeleteBookOperation
-							r.summary = "Remove a book"
+							r.summary = "Remove a book (LIBRARIAN)"
 							r.operationID = "deleteBook"
 							r.operationGroup = ""
 							r.pathPattern = "/books/{bookId}"
@@ -417,7 +419,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PUT":
 							r.name = UpdateBookOperation
-							r.summary = "Replace a book"
+							r.summary = "Replace a book (LIBRARIAN)"
 							r.operationID = "updateBook"
 							r.operationGroup = ""
 							r.pathPattern = "/books/{bookId}"
@@ -452,7 +454,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = CreateGenreOperation
-						r.summary = "Add a genre"
+						r.summary = "Add a genre (LIBRARIAN)"
 						r.operationID = "createGenre"
 						r.operationGroup = ""
 						r.pathPattern = "/genres"
@@ -486,7 +488,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = DeleteGenreOperation
-							r.summary = "Remove an unused genre; 409 while books still use it"
+							r.summary = "Remove an unused genre; 409 while books still use it (LIBRARIAN)"
 							r.operationID = "deleteGenre"
 							r.operationGroup = ""
 							r.pathPattern = "/genres/{genreId}"
@@ -495,7 +497,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PUT":
 							r.name = UpdateGenreOperation
-							r.summary = "Rename a genre"
+							r.summary = "Rename a genre (LIBRARIAN)"
 							r.operationID = "updateGenre"
 							r.operationGroup = ""
 							r.pathPattern = "/genres/{genreId}"

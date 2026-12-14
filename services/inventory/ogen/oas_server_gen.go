@@ -10,25 +10,25 @@ import (
 type Handler interface {
 	// CreateCopy implements createCopy operation.
 	//
-	// Add a physical copy of a catalog book; the book is verified with Catalog.
+	// Add a physical copy of a catalog book; the book is verified with Catalog (LIBRARIAN).
 	//
 	// POST /copies
 	CreateCopy(ctx context.Context, req *CopyInput) (*Copy, error)
 	// CreateLocation implements createLocation operation.
 	//
-	// Add a location.
+	// Add a location (LIBRARIAN).
 	//
 	// POST /locations
 	CreateLocation(ctx context.Context, req *LocationInput) (*Location, error)
 	// DeleteCopy implements deleteCopy operation.
 	//
-	// Remove a copy; 409 while it is on loan.
+	// Remove a copy; 409 while it is on loan (LIBRARIAN).
 	//
 	// DELETE /copies/{copyId}
 	DeleteCopy(ctx context.Context, params DeleteCopyParams) error
 	// DeleteLocation implements deleteLocation operation.
 	//
-	// Remove an empty location; 409 while copies are shelved there.
+	// Remove an empty location; 409 while copies are shelved there (LIBRARIAN).
 	//
 	// DELETE /locations/{locationId}
 	DeleteLocation(ctx context.Context, params DeleteLocationParams) error
@@ -66,19 +66,19 @@ type Handler interface {
 	//
 	// Atomically change the status of a copy (used by the Loans service). With expectedStatus set the
 	// change only happens if the copy is currently in that status, otherwise 409, so two concurrent loans
-	// of the last copy can't both succeed.
+	// of the last copy can't both succeed (LIBRARIAN; a MEMBER only between available and on_loan).
 	//
 	// PATCH /copies/{copyId}
 	SetCopyStatus(ctx context.Context, req *CopyStatusChange, params SetCopyStatusParams) (*Copy, error)
 	// UpdateCopy implements updateCopy operation.
 	//
-	// Replace book, barcode and location of a copy; status is changed with PATCH.
+	// Replace book, barcode and location of a copy; status is changed with PATCH (LIBRARIAN).
 	//
 	// PUT /copies/{copyId}
 	UpdateCopy(ctx context.Context, req *CopyInput, params UpdateCopyParams) (*Copy, error)
 	// UpdateLocation implements updateLocation operation.
 	//
-	// Replace a location.
+	// Replace a location (LIBRARIAN).
 	//
 	// PUT /locations/{locationId}
 	UpdateLocation(ctx context.Context, req *LocationInput, params UpdateLocationParams) (*Location, error)
@@ -91,18 +91,20 @@ type Handler interface {
 // Server implements http server based on OpenAPI v3 specification and
 // calls Handler to handle requests.
 type Server struct {
-	h Handler
+	h   Handler
+	sec SecurityHandler
 	baseServer
 }
 
 // NewServer creates new Server.
-func NewServer(h Handler, opts ...ServerOption) (*Server, error) {
+func NewServer(h Handler, sec SecurityHandler, opts ...ServerOption) (*Server, error) {
 	s, err := newServerConfig(opts...).baseServer()
 	if err != nil {
 		return nil, err
 	}
 	return &Server{
 		h:          h,
+		sec:        sec,
 		baseServer: s,
 	}, nil
 }

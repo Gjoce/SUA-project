@@ -11,17 +11,27 @@ import (
 )
 
 var (
-	rn7AllowedHeaders = map[string]string{
+	rn9AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn6AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn10AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn4AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"POST":   "Authorization,Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PUT":    "Authorization,Content-Type",
 	}
 	rn3AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
+		"PUT": "Authorization,Content-Type",
 	}
 )
 
@@ -79,29 +89,93 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "auth/register"
+			case 'a': // Prefix: "auth/"
 
-				if l := len("auth/register"); len(elem) >= l && elem[0:l] == "auth/register" {
+				if l := len("auth/"); len(elem) >= l && elem[0:l] == "auth/" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch r.Method {
-					case "POST":
-						s.handleRegisterRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "POST",
-							allowedHeaders: rn7AllowedHeaders,
-							acceptPost:     "application/json",
-							acceptPatch:    "",
-						})
+					break
+				}
+				switch elem[0] {
+				case 'l': // Prefix: "login"
+
+					if l := len("login"); len(elem) >= l && elem[0:l] == "login" {
+						elem = elem[l:]
+					} else {
+						break
 					}
 
-					return
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "POST":
+							s.handleLoginRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "POST",
+								allowedHeaders: rn9AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				case 'm': // Prefix: "me"
+
+					if l := len("me"); len(elem) >= l && elem[0:l] == "me" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "GET":
+							s.handleGetMeRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "GET",
+								allowedHeaders: rn6AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				case 'r': // Prefix: "register"
+
+					if l := len("register"); len(elem) >= l && elem[0:l] == "register" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "POST":
+							s.handleRegisterRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "POST",
+								allowedHeaders: rn10AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
 				}
 
 			case 'h': // Prefix: "health"
@@ -331,29 +405,93 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "auth/register"
+			case 'a': // Prefix: "auth/"
 
-				if l := len("auth/register"); len(elem) >= l && elem[0:l] == "auth/register" {
+				if l := len("auth/"); len(elem) >= l && elem[0:l] == "auth/" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch method {
-					case "POST":
-						r.name = RegisterOperation
-						r.summary = "Public registration, always creates a MEMBER"
-						r.operationID = "register"
-						r.operationGroup = ""
-						r.pathPattern = "/auth/register"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
+					break
+				}
+				switch elem[0] {
+				case 'l': // Prefix: "login"
+
+					if l := len("login"); len(elem) >= l && elem[0:l] == "login" {
+						elem = elem[l:]
+					} else {
+						break
 					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "POST":
+							r.name = LoginOperation
+							r.summary = "Exchange email and password for a JWT"
+							r.operationID = "login"
+							r.operationGroup = ""
+							r.pathPattern = "/auth/login"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 'm': // Prefix: "me"
+
+					if l := len("me"); len(elem) >= l && elem[0:l] == "me" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "GET":
+							r.name = GetMeOperation
+							r.summary = "The member the JWT belongs to"
+							r.operationID = "getMe"
+							r.operationGroup = ""
+							r.pathPattern = "/auth/me"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 'r': // Prefix: "register"
+
+					if l := len("register"); len(elem) >= l && elem[0:l] == "register" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "POST":
+							r.name = RegisterOperation
+							r.summary = "Public registration, always creates a MEMBER"
+							r.operationID = "register"
+							r.operationGroup = ""
+							r.pathPattern = "/auth/register"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
 				}
 
 			case 'h': // Prefix: "health"
@@ -393,7 +531,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "DELETE":
 						r.name = DeleteMembersOperation
-						r.summary = "Remove every member with the given status, e.g. all suspended members"
+						r.summary = "Remove every member with the given status, e.g. all suspended members (LIBRARIAN)"
 						r.operationID = "deleteMembers"
 						r.operationGroup = ""
 						r.pathPattern = "/members"
@@ -402,7 +540,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "GET":
 						r.name = ListMembersOperation
-						r.summary = "List members"
+						r.summary = "List members (LIBRARIAN)"
 						r.operationID = "listMembers"
 						r.operationGroup = ""
 						r.pathPattern = "/members"
@@ -411,7 +549,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = CreateMemberOperation
-						r.summary = "Add a member with any role"
+						r.summary = "Add a member with any role (LIBRARIAN)"
 						r.operationID = "createMember"
 						r.operationGroup = ""
 						r.pathPattern = "/members"
@@ -444,7 +582,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = DeleteMemberOperation
-							r.summary = "Remove a member"
+							r.summary = "Remove a member (LIBRARIAN)"
 							r.operationID = "deleteMember"
 							r.operationGroup = ""
 							r.pathPattern = "/members/{memberId}"
@@ -453,7 +591,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "GET":
 							r.name = GetMemberOperation
-							r.summary = "One member (also used internally by Loans)"
+							r.summary = "One member (also used internally by Loans) (the member themself or a LIBRARIAN)"
 							r.operationID = "getMember"
 							r.operationGroup = ""
 							r.pathPattern = "/members/{memberId}"
@@ -462,7 +600,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PUT":
 							r.name = UpdateMemberOperation
-							r.summary = "Replace name, email, role and status of a member"
+							r.summary = "Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and status only a LIBRARIAN)"
 							r.operationID = "updateMember"
 							r.operationGroup = ""
 							r.pathPattern = "/members/{memberId}"
@@ -487,7 +625,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "PUT":
 								r.name = ChangePasswordOperation
-								r.summary = "Change a member's password; the current one has to match"
+								r.summary = "Change a member's password; the current one has to match (the member themself or a LIBRARIAN)"
 								r.operationID = "changePassword"
 								r.operationGroup = ""
 								r.pathPattern = "/members/{memberId}/password"

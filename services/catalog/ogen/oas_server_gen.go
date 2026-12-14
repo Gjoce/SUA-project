@@ -10,25 +10,25 @@ import (
 type Handler interface {
 	// CreateBook implements createBook operation.
 	//
-	// Add a book.
+	// Add a book (LIBRARIAN).
 	//
 	// POST /books
 	CreateBook(ctx context.Context, req *BookInput) (*Book, error)
 	// CreateGenre implements createGenre operation.
 	//
-	// Add a genre.
+	// Add a genre (LIBRARIAN).
 	//
 	// POST /genres
 	CreateGenre(ctx context.Context, req *GenreInput) (*Genre, error)
 	// DeleteBook implements deleteBook operation.
 	//
-	// Remove a book.
+	// Remove a book (LIBRARIAN).
 	//
 	// DELETE /books/{bookId}
 	DeleteBook(ctx context.Context, params DeleteBookParams) error
 	// DeleteGenre implements deleteGenre operation.
 	//
-	// Remove an unused genre; 409 while books still use it.
+	// Remove an unused genre; 409 while books still use it (LIBRARIAN).
 	//
 	// DELETE /genres/{genreId}
 	DeleteGenre(ctx context.Context, params DeleteGenreParams) error
@@ -58,13 +58,13 @@ type Handler interface {
 	ListGenres(ctx context.Context) ([]Genre, error)
 	// UpdateBook implements updateBook operation.
 	//
-	// Replace a book.
+	// Replace a book (LIBRARIAN).
 	//
 	// PUT /books/{bookId}
 	UpdateBook(ctx context.Context, req *BookInput, params UpdateBookParams) (*Book, error)
 	// UpdateGenre implements updateGenre operation.
 	//
-	// Rename a genre.
+	// Rename a genre (LIBRARIAN).
 	//
 	// PUT /genres/{genreId}
 	UpdateGenre(ctx context.Context, req *GenreInput, params UpdateGenreParams) (*Genre, error)
@@ -77,18 +77,20 @@ type Handler interface {
 // Server implements http server based on OpenAPI v3 specification and
 // calls Handler to handle requests.
 type Server struct {
-	h Handler
+	h   Handler
+	sec SecurityHandler
 	baseServer
 }
 
 // NewServer creates new Server.
-func NewServer(h Handler, opts ...ServerOption) (*Server, error) {
+func NewServer(h Handler, sec SecurityHandler, opts ...ServerOption) (*Server, error) {
 	s, err := newServerConfig(opts...).baseServer()
 	if err != nil {
 		return nil, err
 	}
 	return &Server{
 		h:          h,
+		sec:        sec,
 		baseServer: s,
 	}, nil
 }

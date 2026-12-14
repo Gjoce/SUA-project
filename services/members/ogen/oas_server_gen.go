@@ -10,31 +10,37 @@ import (
 type Handler interface {
 	// ChangePassword implements changePassword operation.
 	//
-	// Change a member's password; the current one has to match.
+	// Change a member's password; the current one has to match (the member themself or a LIBRARIAN).
 	//
 	// PUT /members/{memberId}/password
 	ChangePassword(ctx context.Context, req *ChangePasswordRequest, params ChangePasswordParams) error
 	// CreateMember implements createMember operation.
 	//
-	// Add a member with any role.
+	// Add a member with any role (LIBRARIAN).
 	//
 	// POST /members
 	CreateMember(ctx context.Context, req *CreateMemberRequest) (*Member, error)
 	// DeleteMember implements deleteMember operation.
 	//
-	// Remove a member.
+	// Remove a member (LIBRARIAN).
 	//
 	// DELETE /members/{memberId}
 	DeleteMember(ctx context.Context, params DeleteMemberParams) error
 	// DeleteMembers implements deleteMembers operation.
 	//
-	// Remove every member with the given status, e.g. all suspended members.
+	// Remove every member with the given status, e.g. all suspended members (LIBRARIAN).
 	//
 	// DELETE /members
 	DeleteMembers(ctx context.Context, params DeleteMembersParams) error
+	// GetMe implements getMe operation.
+	//
+	// The member the JWT belongs to.
+	//
+	// GET /auth/me
+	GetMe(ctx context.Context) (*Member, error)
 	// GetMember implements getMember operation.
 	//
-	// One member (also used internally by Loans).
+	// One member (also used internally by Loans) (the member themself or a LIBRARIAN).
 	//
 	// GET /members/{memberId}
 	GetMember(ctx context.Context, params GetMemberParams) (*Member, error)
@@ -46,10 +52,16 @@ type Handler interface {
 	Health(ctx context.Context) (*Health, error)
 	// ListMembers implements listMembers operation.
 	//
-	// List members.
+	// List members (LIBRARIAN).
 	//
 	// GET /members
 	ListMembers(ctx context.Context, params ListMembersParams) ([]Member, error)
+	// Login implements login operation.
+	//
+	// Exchange email and password for a JWT.
+	//
+	// POST /auth/login
+	Login(ctx context.Context, req *LoginRequest) (*TokenResponse, error)
 	// Register implements register operation.
 	//
 	// Public registration, always creates a MEMBER.
@@ -58,7 +70,8 @@ type Handler interface {
 	Register(ctx context.Context, req *RegisterRequest) (*Member, error)
 	// UpdateMember implements updateMember operation.
 	//
-	// Replace name, email, role and status of a member.
+	// Replace name, email, role and status of a member (the member themself or a LIBRARIAN; role and
+	// status only a LIBRARIAN).
 	//
 	// PUT /members/{memberId}
 	UpdateMember(ctx context.Context, req *UpdateMemberRequest, params UpdateMemberParams) (*Member, error)
@@ -71,18 +84,20 @@ type Handler interface {
 // Server implements http server based on OpenAPI v3 specification and
 // calls Handler to handle requests.
 type Server struct {
-	h Handler
+	h   Handler
+	sec SecurityHandler
 	baseServer
 }
 
 // NewServer creates new Server.
-func NewServer(h Handler, opts ...ServerOption) (*Server, error) {
+func NewServer(h Handler, sec SecurityHandler, opts ...ServerOption) (*Server, error) {
 	s, err := newServerConfig(opts...).baseServer()
 	if err != nil {
 		return nil, err
 	}
 	return &Server{
 		h:          h,
+		sec:        sec,
 		baseServer: s,
 	}, nil
 }

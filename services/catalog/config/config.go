@@ -3,14 +3,16 @@ package config
 import "os"
 
 type Config struct {
-	Port   string
-	DBPath string
+	Port      string
+	JWTSecret string
+	DBPath    string
 }
 
 func Load() Config {
 	return Config{
-		Port:   env("PORT", "8082"),
-		DBPath: env("DB_PATH", "../../build/catalog.db"),
+		Port:      env("PORT", "8082"),
+		JWTSecret: env("JWT_SECRET", "dev-secret-change-me"),
+		DBPath:    env("DB_PATH", "../../build/catalog.db"),
 	}
 }
 

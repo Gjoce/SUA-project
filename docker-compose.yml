@@ -27,6 +27,10 @@ services:
 
   members:
     build: ./services/members
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@library.si}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
     volumes:
       - members-data:/data
     ports:
@@ -35,6 +39,8 @@ services:
 
   catalog:
     build: ./services/catalog
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
     volumes:
       - catalog-data:/data
     ports:
@@ -44,6 +50,7 @@ services:
   inventory:
     build: ./services/inventory
     environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       CATALOG_URL: http://catalog:8080
     volumes:
       - inventory-data:/data

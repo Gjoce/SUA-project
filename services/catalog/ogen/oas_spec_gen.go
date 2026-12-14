@@ -83,7 +83,7 @@ const (
         "tags": [
           "books"
         ],
-        "summary": "Add a book",
+        "summary": "Add a book (LIBRARIAN)",
         "operationId": "createBook",
         "requestBody": {
           "content": {
@@ -109,7 +109,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/books/{bookId}": {
@@ -144,7 +151,7 @@ const (
         "tags": [
           "books"
         ],
-        "summary": "Replace a book",
+        "summary": "Replace a book (LIBRARIAN)",
         "operationId": "updateBook",
         "parameters": [
           {
@@ -175,13 +182,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "books"
         ],
-        "summary": "Remove a book",
+        "summary": "Remove a book (LIBRARIAN)",
         "operationId": "deleteBook",
         "parameters": [
           {
@@ -195,7 +209,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/genres": {
@@ -228,7 +249,7 @@ const (
         "tags": [
           "genres"
         ],
-        "summary": "Add a genre",
+        "summary": "Add a genre (LIBRARIAN)",
         "operationId": "createGenre",
         "requestBody": {
           "content": {
@@ -254,7 +275,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/genres/{genreId}": {
@@ -262,7 +290,7 @@ const (
         "tags": [
           "genres"
         ],
-        "summary": "Rename a genre",
+        "summary": "Rename a genre (LIBRARIAN)",
         "operationId": "updateGenre",
         "parameters": [
           {
@@ -293,13 +321,20 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       },
       "delete": {
         "tags": [
           "genres"
         ],
-        "summary": "Remove an unused genre; 409 while books still use it",
+        "summary": "Remove an unused genre; 409 while books still use it (LIBRARIAN)",
         "operationId": "deleteGenre",
         "parameters": [
           {
@@ -313,7 +348,14 @@ const (
           "default": {
             "$ref": "#/components/responses/Default"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              
+            ]
+          }
+        ]
       }
     },
     "/health": {
@@ -496,6 +538,16 @@ const (
           "minimum": 1
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "flows": {
+          
+        }
+      }
     }
   },
   "tags": [
@@ -558,7 +610,7 @@ paths:
         post:
             tags:
                 - books
-            summary: Add a book
+            summary: Add a book (LIBRARIAN)
             operationId: createBook
             requestBody:
                 content:
@@ -575,6 +627,8 @@ paths:
                                 $ref: '#/components/schemas/Book'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /books/{bookId}:
         get:
             tags:
@@ -595,7 +649,7 @@ paths:
         put:
             tags:
                 - books
-            summary: Replace a book
+            summary: Replace a book (LIBRARIAN)
             operationId: updateBook
             parameters:
                 -   $ref: '#/components/parameters/BookId'
@@ -614,10 +668,12 @@ paths:
                                 $ref: '#/components/schemas/Book'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - books
-            summary: Remove a book
+            summary: Remove a book (LIBRARIAN)
             operationId: deleteBook
             parameters:
                 -   $ref: '#/components/parameters/BookId'
@@ -626,6 +682,8 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /genres:
         get:
             tags:
@@ -646,7 +704,7 @@ paths:
         post:
             tags:
                 - genres
-            summary: Add a genre
+            summary: Add a genre (LIBRARIAN)
             operationId: createGenre
             requestBody:
                 content:
@@ -663,11 +721,13 @@ paths:
                                 $ref: '#/components/schemas/Genre'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /genres/{genreId}:
         put:
             tags:
                 - genres
-            summary: Rename a genre
+            summary: Rename a genre (LIBRARIAN)
             operationId: updateGenre
             parameters:
                 -   $ref: '#/components/parameters/GenreId'
@@ -686,10 +746,12 @@ paths:
                                 $ref: '#/components/schemas/Genre'
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
         delete:
             tags:
                 - genres
-            summary: Remove an unused genre; 409 while books still use it
+            summary: Remove an unused genre; 409 while books still use it (LIBRARIAN)
             operationId: deleteGenre
             parameters:
                 -   $ref: '#/components/parameters/GenreId'
@@ -698,6 +760,8 @@ paths:
                     description: Deleted
                 default:
                     $ref: '#/components/responses/Default'
+            security:
+                -   bearerAuth: []
     /health:
         get:
             tags:
@@ -824,14 +888,20 @@ components:
                 type: integer
                 format: int64
                 minimum: 1
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            flows: {}
 tags:
     -   name: books
     -   name: genres
     -   name: health
 `
 
-	specJSONETag = "\"39682060b11c75975dc26e8c2974e781\""
-	specYAMLETag = "\"c5f286f26bae0d4e3e78349bf91f8dd8\""
+	specJSONETag = "\"88e91697c90dc5d6ce783bd0102af7de\""
+	specYAMLETag = "\"b6c8e7189fd65256aa2bf38450ffa637\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.
